@@ -50,14 +50,50 @@ Pixel craft: 1px closed dark colored outline (warm dark brown/charcoal/deep ink,
 
 | Archetype | Proportions & Coarse Block Lock | Face Budget |
 |---|---|---|
-| **`chibi_32`** | `~1.8-head ultra-cute chibi (~23-26 virtual pixel blocks tall, head ~11 blocks wide on a 96x54 virtual grid)` | `Clean 1x2 vertical dark pixel eyes + tiny 1px cheek blush only. NO white sclera, NO eyebrows, NO mouth.` |
-| **`cozy_48`** | `~2.2-head cozy indie RPG (~34-37 virtual pixel blocks tall, head ~13 blocks wide on a 128x72 virtual grid)` | `Clean 1x2 vertical dark pixel eyes (+ optional 1px blush). NO white sclera, NO thick eyebrows, NO cartoon mouth.` |
-| **`studio_64`** | `~2.7-head lush studio RPG (~55-59 virtual pixel blocks tall, head ~17-19 blocks wide on a 160x90 virtual grid for 4-frame strips or exact 64x64 grid for single ref1)` | `Expressive jewel 2x3 colored anime pixel eyes (dark top lash + colored iris + crisp 1px white specular catchlight) framed by cheek side-locks, soft colored closed 1px outline; ZERO cartoon mouth line, ZERO heavy eyebrows, NEVER simplify to 1x2 dot eyes.` |
-| **`heroic_128`** | `~3.7-head tall heroic HD tactical pixel (~86-90 virtual pixel blocks tall, head ~21 blocks wide on a 256x144 virtual grid)` | `Clean HD pixel anime eyes, delicate eyebrows, and subtle composed mouth; crisp armor/garment folds.` |
+| **`chibi_32`** | `~1.8-head ultra-cute chibi (~23-26 virtual pixel blocks tall, head ~11 blocks wide on a 104x78 2x4 grid or 96x54 1x4 grid)` | `Clean 1x2 vertical dark pixel eyes + tiny 1px cheek blush only. NO white sclera, NO eyebrows, NO mouth.` |
+| **`cozy_48`** | `~2.2-head cozy indie RPG (~34-37 virtual pixel blocks tall, head ~13 blocks wide on a 140x105 2x4 grid or 128x72 1x4 grid)` | `Clean 1x2 vertical dark pixel eyes (+ optional 1px blush). NO white sclera, NO thick eyebrows, NO cartoon mouth.` |
+| **`studio_64`** | `~2.7-head lush studio RPG (~54-59 virtual pixel blocks tall, head ~17-19 blocks wide on a 180x135 2x4 grid, 160x90 1x4 grid, or exact 64x64 ref1)` | `Expressive jewel 2x3 colored anime pixel eyes (dark top lash + colored iris + crisp 1px white specular catchlight) framed by cheek side-locks, soft colored closed 1px outline; ZERO cartoon mouth line, ZERO heavy eyebrows, NEVER simplify to 1x2 dot eyes.` |
+| **`heroic_128`** | `~3.7-head tall heroic HD tactical pixel (~86-90 virtual pixel blocks tall, head ~21 blocks wide on a 256x144 1x4 grid)` | `Clean HD pixel anime eyes, delicate eyebrows, and subtle composed mouth; crisp armor/garment folds.` |
 
 ---
 
-## 3. Template B — Canonical `h0` (Frames 1–4) Mannequin Stamping
+## 3A. Template B0 (Recommended V5 Flagship!) — Single-Shot `2×4` Full 8-Frame Sheet (1 Call!)
+
+Use for `chibi_32` (`104×78`), `cozy_48` (`140×105`), and `studio_64` (`180×135`). Generates **all 8 frames in ONE forward pass** — 50% cheaper, zero `h0/h1` height drift, grounded foot planting, and natural living-spine motion!
+
+- **Inputs**: `Image 1 = ref1` (your locked character), `Image 2 = mannequins/<arch>/<persp>/cards/ref2_<cycle>_<DIR>_2x4.png`
+- **Aspect Ratio / Resolution**: **`4:3`, `2K`**
+
+```text
+Dress ALL 8 greyscale pixel-art mannequin poses in Image 2 (2 rows x 4 columns:
+Top row = Frames 1-4, Bottom row = Frames 5-8 opposite stride) as the exact character
+from Image 1, preserving EVERY pixel block position, limb angle, foot placement, and
+body silhouette from Image 2.
+
+STRICT 2x4 GRID & STYLE LOCK:
+- Output a 4:3 image (2 rows x 4 columns = 8 frames) on a 100% flat solid #FF00FF magenta background.
+- Match Image 2's EXACT coarse virtual pixel grid (<GW>x<GH> blocks: <ARCHETYPE BLOCK LOCK>).
+  Each virtual pixel must be a crisp solid square block — ZERO sub-pixel fine lines, ZERO blur,
+  ZERO anti-aliasing, ZERO magenta halo, ZERO ground shadow, ZERO text, ZERO grid lines.
+- Keep all 8 frames strictly inside their slots with clean magenta separation between rows and columns
+  (no hair, cape, or bag touching an adjacent frame).
+- Limb color guide in Image 2: Bright Silver = character's RIGHT arm/leg & torso;
+  Deep Slate = character's LEFT arm/leg; Mid Grey = head & waist. Follow the exact left/right
+  limb swap across Top Row (F1-F4) and Bottom Row (F5-F8 opposite stride) pixel-for-pixel!
+- Camera & Facing: <DIRECTION — e.g. "2:1 Isometric facing Southeast (3/4 front-right)" or "3/4 Top-Down facing South">.
+- NATURAL LIVING MOTION (NO ROBOTIC FROZEN HEAD): Keep the character's identity, hair volume,
+  glasses/accessories, outfit palette, and proportions 100% consistent across all 8 frames,
+  while letting the head, neck, shoulders, hair tips, and coat/robe hem move together naturally
+  as one connected living spine following Image 2's gentle 1-2px weight-transfer walk bob!
+- LONG-ROBE / COAT LEG READABILITY (if wearing a robe, dress, or long coat): Give the front hem
+  a clear center slit that parts naturally over the leading knee, and keep clear brightness contrast
+  between the robe hem, pants/ankle wraps, and boots so both feet and strides read crisply on every frame.
+- Face rule: <FACE BUDGET — OR FOR BACK VIEWS (N / NE / NW): "BACK VIEW ONLY: show back of hair, neck, and back of clothing. ZERO eyes, ZERO face visible!">.
+```
+
+---
+
+## 3B. Template B — Split `h0` (Frames 1–4) Mannequin Stamping (`heroic_128` / Legacy `1×4`)
 
 - **Inputs**: `Image 1 = ref1` (your locked character), `Image 2 = mannequins/<arch>/<persp>/cards/ref2_<cycle>_<DIR>_h0.png`
 - **Aspect Ratio / Resolution**: `16:9`, `2K`
@@ -78,7 +114,9 @@ STRICT GRID & STYLE LOCK:
   Deep Slate = character's LEFT arm/leg; Mid Grey = head & waist. Follow the exact left/right
   limb swap and stride pose of each of the 4 frames.
 - Camera & Facing: <DIRECTION — e.g. "3/4 Top-Down facing South (towards camera)" or "2:1 Isometric facing Southeast">.
-- RIGID HEAD & HAT LOCK: Keep the head, face, eyes, hair, and any hat/headgear PIXEL-FOR-PIXEL IDENTICAL in shape and width across all 4 frames — ONLY shift the entire head+hat rigidly up/down by 1-2px with the walk bob; animate ONLY the legs, arms, and lower hem!
+- NATURAL LIVING MOTION: Keep identity, hair volume, and palette 100% consistent while letting
+  head, neck, and shoulders move naturally together with Image 2's gentle weight-transfer walk bob
+  (for 32x32/48x48 oversized hats only, keep hat silhouette width consistent across frames).
 - Face rule: <FACE BUDGET — OR FOR BACK VIEWS (N / NE / NW): "BACK VIEW ONLY: show back of hair, neck, and back of clothing. ZERO eyes, ZERO face visible!">.
 ```
 
@@ -138,4 +176,7 @@ STRICT RULES:
 | **Neighbor frame cape sliver** | Colored dot on cell edge | Wide cape crossed slot midpoint | Auto-pruned by `extract_nb3_strip.py` (`<12%` edge sliver filter); if still large, emphasize wider magenta gap |
 | **Loop jump between F4 and F5** | Animation check | `h1` generated from `ref1` instead of `h0` | Pass verified `h0` strip as Image 1 for `h1` (if model echoes `h0`'s same leg stride instead of opposite stride, switch Image 1 back to single `ref1` and explicitly list the F5 opposite-leg swap) |
 | **Neon/glow colors eating into `#FF00FF` key** | Missing pixels on sci-fi/cyberpunk outfits | Pink/magenta neon glows blend with `#FF00FF` chroma-key | Use **Electric Cyan (`#00F0FF`)**, **Neon Amber (`#FF8C24`)**, or **Acid Lime** accents instead of pure magenta neon on the character |
-| **1px hat-tip / face "pixel boiling" wobble** | `hatTipWobblePx >= 1.0` or `headPixelBoilPct > 14%` | NB3 subtly redraws hats/eyes differently per frame (noticeable at 48×48 zoomed 6×) | Run `assemble_sheet.py --lock-head` (or `tools/stabilize_strip.py --lock-head`) to rigidly lock Frame 1's head+hat onto every frame's vertical walk bob — drops hat wobble to `0.0px` and boiling from ~28% to `< 3%`! |
+| **1px hat-tip / face "pixel boiling" wobble (32×32 / 48×48 big hats)** | `hatTipWobblePx >= 1.0` on `chibi_32`/`cozy_48` | Oversized hats wobble subtly across frames at low resolution | Run optional `stabilize_strip.py --lock-head` (or `assemble_sheet.py --lock-head`) on `32×32`/`48×48` oversized hats only |
+| **Robotic "chicken-head" frozen head on `studio_64`+** | `neckShearSpanPx >= 2.0` or head feels detached | Rigid `--lock-head` or `"RIGID HEAD LOCK"` prompt froze head pixels while shoulders moved underneath | **Turn OFF `--lock-head` on `studio_64`/`heroic_128`** and use V5 single-shot `2×4` cards + **Template B0** (`NATURAL LIVING MOTION`)! |
+| **Floating feet / inverted heel strike** | `floatingFootAlert: true` (`F4→F5 < 0` or `F8→F1 < 0`) | Whole frames were shifted vertically by head-top `y0` (`--sym-bob`), lifting planted feet off the ground | Keep `--sym-bob` OFF (default in v1.3!) and prefer single-shot `2×4` cards so all 8 frames share one ground plane |
+| **Long robes hiding legs / merged dark stride** | Low `minFootSpanPx` (`<= 8px`) on contact/passing frames | Dark robe hem + dark pants + dark boots merge into one silhouette | Add a front-slit robe hem + bright ankle wraps / contrasting warm boots in the character prompt |

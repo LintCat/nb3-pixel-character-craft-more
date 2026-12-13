@@ -53,7 +53,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from stabilize_strip import measure_strip_qc, find_core_dx, shift_frame, auto_detect_neck_y
+from stabilize_strip import measure_strip_qc, find_core_dx, shift_frame, auto_detect_neck_y, ARCH_HEAD_RATIO
 
 ARCH_CELL = {
     "chibi_32": 32,
@@ -155,8 +155,10 @@ def resolve_strip_path(input_dir, prefix, dir_code, half, pattern=None):
     return os.path.join(input_dir, candidates[0])
 
 
-def stabilize_row_image(row_im, cell, lock_head=False, head_ratio=0.52, neck_y_override=None):
-    """Runs 2D core-band alignment and optional rigid head+hat lock on a single direction row."""
+def stabilize_row_image(row_im, cell, lock_head=False, head_ratio=None, neck_y_override=None):
+    """Runs ground-safe whole-body alignment and optional rigid head+hat lock on a single direction row."""
+    if head_ratio is None:
+        head_ratio = ARCH_HEAD_RATIO.get(cell, 0.40)
     arr = np.array(row_im.convert("RGBA"))
     n = arr.shape[1] // cell
     if n < 2:
@@ -181,14 +183,8 @@ def stabilize_row_image(row_im, cell, lock_head=False, head_ratio=0.52, neck_y_o
         dx = find_core_dx(ref, frames[i], y0_ref, y0s[i], h_ref, max_shift=2)
         aligned.append(shift_frame(frames[i], dx, 0))
 
+    # Preserve true ground-planted foot y1 (never force symmetric head-top shifts that lift feet!)
     bobs = [y0s[i] - y0_ref for i in range(n)]
-    if n == 8:
-        sym_bobs = bobs[:4] + bobs[:4]
-        for i in range(4, 8):
-            dy_adj = sym_bobs[i] - bobs[i]
-            if dy_adj != 0:
-                aligned[i] = shift_frame(aligned[i], 0, dy_adj)
-                bobs[i] = sym_bobs[i]
 
     if lock_head:
         neck_y = neck_y_override if neck_y_override is not None else auto_detect_neck_y(
@@ -209,23 +205,24 @@ def stabilize_row_image(row_im, cell, lock_head=False, head_ratio=0.52, neck_y_o
     return Image.fromarray(np.concatenate(aligned, axis=1), "RGBA")
 
 
-def qc_row(row_im, cell, dir_code, head_ratio=0.52):
-    """Honest pixel-level stability audit (reports hat-tip jitter, width jitter & pixel boiling!)."""
+def qc_row(row_im, cell, dir_code, head_ratio=None):
+    """Honest pixel-level stability & gait physics audit (foot planting, bob, neck shear & pixel boiling!)."""
     arr = np.array(row_im.convert("RGBA"))
     m = measure_strip_qc(arr, cell, neck_rel=head_ratio)
     m["dir"] = dir_code
-    # Keep legacy field alias for backward compatibility (maps to torsoCxWobblePx)
     m["headCxWobblePx"] = m["torsoCxWobblePx"]
     return m
 
 
-def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, pattern=None, emit_meta=False, stabilize=False, lock_head=False, head_ratio=0.52, neck_y=None):
+def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, pattern=None, emit_meta=False, stabilize=False, lock_head=False, head_ratio=None, neck_y=None):
     spec = PERSPECTIVE_SPECS[perspective]
     cell = ARCH_CELL[archetype]
+    if head_ratio is None:
+        head_ratio = ARCH_HEAD_RATIO.get(cell, 0.40)
     n_frames = spec["frames"]
     n_rows = len(spec["rows"])
 
-    # Load canonical rows
+    # Load canonical rows (auto-supports BOTH single-shot 2x4 8-frame strips AND legacy h0+h1 4-frame strips!)
     canonical_rows = {}
     needed_sources = []
     for _, src_dir, _ in spec["rows"]:
@@ -236,23 +233,37 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
     for src_dir in needed_sources:
         row_im = Image.new("RGBA", (cell * n_frames, cell), (0, 0, 0, 0))
         if spec["halves"] == ("h0", "h1"):
-            p0 = resolve_strip_path(input_dir, prefix, src_dir, "h0", pattern)
-            p1 = resolve_strip_path(input_dir, prefix, src_dir, "h1", pattern)
-            if not os.path.exists(p0):
-                missing.append(p0)
-                continue
-            if not os.path.exists(p1):
-                missing.append(p1)
-                continue
-            im0 = Image.open(p0).convert("RGBA")
-            im1 = Image.open(p1).convert("RGBA")
-            expected = (cell * 4, cell)
-            if im0.size != expected:
-                raise ValueError(f"Expected {expected} for {p0}, got {im0.size}")
-            if im1.size != expected:
-                raise ValueError(f"Expected {expected} for {p1}, got {im1.size}")
-            row_im.paste(im0, (0, 0))
-            row_im.paste(im1, (cell * 4, 0))
+            # First check if a single-shot 8-frame strip (from 2x4 card!) exists
+            p_full_2x4 = resolve_strip_path(input_dir, prefix, src_dir, "2x4", pattern) if not pattern else None
+            p_full_plain = resolve_strip_path(input_dir, prefix, src_dir, None, pattern) if not pattern else None
+            full_hit = None
+            for cand in (p_full_2x4, p_full_plain):
+                if cand and os.path.exists(cand):
+                    with Image.open(cand) as tmp:
+                        if tmp.size == (cell * 8, cell):
+                            full_hit = cand
+                            break
+            if full_hit:
+                im_full = Image.open(full_hit).convert("RGBA")
+                row_im.paste(im_full, (0, 0))
+            else:
+                p0 = resolve_strip_path(input_dir, prefix, src_dir, "h0", pattern)
+                p1 = resolve_strip_path(input_dir, prefix, src_dir, "h1", pattern)
+                if not os.path.exists(p0):
+                    missing.append(p0)
+                    continue
+                if not os.path.exists(p1):
+                    missing.append(p1)
+                    continue
+                im0 = Image.open(p0).convert("RGBA")
+                im1 = Image.open(p1).convert("RGBA")
+                expected = (cell * 4, cell)
+                if im0.size != expected:
+                    raise ValueError(f"Expected {expected} for {p0}, got {im0.size}")
+                if im1.size != expected:
+                    raise ValueError(f"Expected {expected} for {p1}, got {im1.size}")
+                row_im.paste(im0, (0, 0))
+                row_im.paste(im1, (cell * 4, 0))
         else:
             p0 = resolve_strip_path(input_dir, prefix, src_dir, None, pattern)
             if not os.path.exists(p0):
@@ -289,10 +300,18 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
     max_wobble = max((r["torsoCxWobblePx"] for r in row_reports), default=0.0)
     max_hat_wobble = max((r["hatTipWobblePx"] for r in row_reports), default=0.0)
     max_boil = max((r["headPixelBoilPct"] for r in row_reports), default=0.0)
-    passed = (total_clips == 0 and total_empty == 0 and max_wobble <= 2.0)
-    hint = None
-    if not lock_head and (max_hat_wobble >= 1.0 or max_boil >= 14.0):
-        hint = "Head/hat pixel boiling detected! Re-run with --lock-head for zero-boil rigid head+hat stabilization."
+    max_neck_shear = max((r["neckShearSpanPx"] for r in row_reports), default=0.0)
+    max_bob = max((r["bobSpanPx"] for r in row_reports), default=0)
+    floating_rows = [r["dir"] for r in row_reports if r.get("floatingFootAlert")]
+    passed = (total_clips == 0 and total_empty == 0 and max_wobble <= 2.0 and len(floating_rows) == 0)
+    hints = []
+    if floating_rows:
+        hints.append(f"FLOATING_FOOT alert on {floating_rows}: heel strike moved UP instead of DOWN. Avoid --sym-bob or use 1-shot 2x4 ref2 cards.")
+    if lock_head and cell >= 64:
+        hints.append("Note: --lock-head on studio_64/heroic_128 can create a rigid 'chicken-head' feel; prefer natural 1-shot 2x4 extraction without --lock-head.")
+    elif not lock_head and cell <= 48 and (max_hat_wobble >= 1.0 or max_boil >= 14.0):
+        hints.append("Oversized hat/head pixel boiling on 32x32/48x48 detected; optional --lock-head can stabilize tall hats.")
+    hint = " | ".join(hints) if hints else None
 
     report = {
         "output": output_path,
@@ -310,6 +329,9 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
             "pass": passed,
             "totalClipFrames": total_clips,
             "totalEmptyFrames": total_empty,
+            "floatingFootRows": floating_rows,
+            "maxBobSpanPx": max_bob,
+            "maxNeckShearPx": max_neck_shear,
             "maxHeadCxWobblePx": max_wobble,
             "maxHatTipWobblePx": max_hat_wobble,
             "maxHeadPixelBoilPct": max_boil,
@@ -340,7 +362,7 @@ def main():
     ap.add_argument("--emit-meta", action="store_true", help="Also emit sidecar .meta.json for engine import")
     ap.add_argument("--stabilize", action="store_true", help="Run 2D core-band horizontal alignment & symmetric bob")
     ap.add_argument("--lock-head", action="store_true", help="Zero-Boil Rigid Head+Hat Lock (eliminates hat/face 1px jitter)")
-    ap.add_argument("--head-ratio", type=float, default=0.52, help="Head+hat height fraction for --lock-head (default 0.52)")
+    ap.add_argument("--head-ratio", type=float, default=None, help="Head+hat height fraction (auto-defaults by archetype: 0.52 for 48px, 0.36 for 64px)")
     ap.add_argument("--neck-y", type=int, default=None, help="Optional explicit chin/collar seam Y row")
     args = ap.parse_args()
 

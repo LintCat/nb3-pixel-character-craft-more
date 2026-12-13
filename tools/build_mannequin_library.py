@@ -87,6 +87,9 @@ ARCHETYPES = {
         "nb3_grid": (96, 54),     # 2560/96 = 26.7 real px per virtual px!
         "nb3_centers": [13, 36, 59, 82],
         "nb3_base_y": 46,
+        "nb3_grid_2x4": (104, 78),   # 4:3 single-shot 8-frame (2304/104 = 22.2x at 2K!)
+        "nb3_centers_2x4": [14, 39, 64, 89],
+        "nb3_row_base_y_2x4": [35, 73],
         # Anatomy (in virtual pixels) — ~23-24px tall with generous 4-5px hat/ear headroom!
         "head_rx": 5.3, "head_ry": 4.9, "head_rz": 4.9,
         "head_y": 19.0, "neck_r": 0.0,
@@ -115,6 +118,9 @@ ARCHETYPES = {
         "nb3_grid": (128, 72),    # 20x real px per virtual px!
         "nb3_centers": [17, 48, 79, 110],
         "nb3_base_y": 58,
+        "nb3_grid_2x4": (140, 105),  # 4:3 single-shot 8-frame (2304/140 = 16.5x at 2K!)
+        "nb3_centers_2x4": [18, 53, 88, 123],
+        "nb3_row_base_y_2x4": [48, 100],
         # Chunkier Stardew/Eastward ~2.2-head anatomy (distinct from sleeker studio_64!)
         "head_rx": 6.8, "head_ry": 6.4, "head_rz": 6.3,
         "head_y": 27.6, "neck_r": 0.0,
@@ -143,6 +149,9 @@ ARCHETYPES = {
         "nb3_grid": (160, 90),    # 2720/160 = 17.0x real px per virtual px (1:1 zero-shrink match for 56-59px starters!)
         "nb3_centers": [20, 60, 100, 140],
         "nb3_base_y": 75,
+        "nb3_grid_2x4": (180, 135),  # 4:3 single-shot 8-frame V5 (2304/180 = 12.8x at 2K; zero h0/h1 seam!)
+        "nb3_centers_2x4": [23, 68, 113, 158],
+        "nb3_row_base_y_2x4": [60, 127],
         # Upgraded 55-57px lush studio_64 anatomy (1:1 match with 56-59px Style Starters — zero shrinking!)
         "head_rx": 8.6, "head_ry": 8.3, "head_rz": 8.2,
         "head_y": 46.5, "neck_r": 0.0,
@@ -152,7 +161,7 @@ ARCHETYPES = {
         "sh_y": 33.8, "sh_x": 7.15,
         "upper_arm": 6.9, "fore_arm": 6.4, "arm_ra": 3.1, "arm_rb": 2.55, "hand_r": 2.7,
         "leg_ra": 3.6, "leg_rb": 3.05, "ankle_r": 2.5, "foot_r": 2.85, "toe_len": 2.9, "ankle_y0": 2.9,
-        "walk_stride": 8.2, "walk_lift": 4.3, "walk_bob": 1.8, "walk_arm_amp": 21.0,
+        "walk_stride": 7.8, "walk_lift": 3.6, "walk_bob": 0.95, "walk_arm_amp": 18.5,
         "walk_foot_x_scale": 0.74,
         "front_stride_scale": 0.78, "front_lift_scale": 0.80,
         "run_stride": 10.4, "run_lift": 7.0, "run_bob": 2.3, "run_lean": 14.0, "run_arm_amp": 38.0,
@@ -185,7 +194,7 @@ ARCHETYPES = {
         "arm_out_mult": 1.35,
         "leg_ra": 4.25, "leg_rb": 3.25, "ankle_r": 2.55, "foot_r": 3.05, "toe_len": 4.4, "ankle_y0": 3.4,
         "stance_x": 0.4, "walk_foot_x_scale": 0.72,
-        "walk_stride": 12.0, "walk_lift": 5.4, "walk_bob": 2.4, "walk_arm_amp": 20.0,
+        "walk_stride": 11.4, "walk_lift": 4.8, "walk_bob": 1.4, "walk_arm_amp": 19.0,
         "front_stride_scale": 0.68, "front_lift_scale": 0.72,
         "run_stride": 16.4, "run_lift": 9.4, "run_bob": 3.0, "run_lean": 15.5, "run_arm_amp": 42.0,
         "idle_stagger": 2.2, "idle_bob": 1.3,
@@ -606,6 +615,29 @@ def export_nb3_cards(sheet, cfg, persp_id, kind, out_card_dir):
             up = canvas.convert("RGB").resize((up_w, up_h), Image.NEAREST)
             up.save(f"{out_card_dir}/ref2_{kind}_{dcode}_h{h_idx}.png")
 
+        # V5 Flagship: Single-shot 4:3 2x4 card (all 8 frames in ONE NB3 call — 50% cheaper & zero h0/h1 seam!)
+        if "nb3_grid_2x4" in cfg:
+            gw2, gh2 = cfg["nb3_grid_2x4"]
+            cx2 = cfg["nb3_centers_2x4"]
+            rby2 = cfg["nb3_row_base_y_2x4"]
+            canvas2 = Image.new("RGBA", (gw2, gh2), (255, 0, 255, 255))
+            for f in range(8):
+                r_f, c_f = f // 4, f % 4
+                c = sheet.crop((f * cell, row_idx * cell, (f + 1) * cell, (row_idx + 1) * cell))
+                arr = np.array(c)
+                ys, xs = np.where(arr[:, :, 3] >= 180)
+                if len(ys) == 0:
+                    continue
+                cr = arr[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+                fh, fw = cr.shape[:2]
+                # Preserve exact frame cell alignment (32, foot_y) -> (cx2[c_f], rby2[r_f])
+                tx = max(1, min(gw2 - 1 - fw, int(cx2[c_f] - cell // 2 + int(xs.min()))))
+                ty = max(1, min(gh2 - 1 - fh, int(rby2[r_f] - foot_cell + int(ys.min()))))
+                canvas2.alpha_composite(Image.fromarray(cr, "RGBA"), (tx, ty))
+            scale2 = max(8, int(round(2160 / gw2)))
+            up2 = canvas2.convert("RGB").resize((gw2 * scale2, gh2 * scale2), Image.NEAREST)
+            up2.save(f"{out_card_dir}/ref2_{kind}_{dcode}_2x4.png")
+
 
 def build_all():
     manifest = {"perspectives": {}, "archetypes": {}}
@@ -629,6 +661,7 @@ def build_all():
             "games": cfg["games"],
             "styleNote": cfg["style_note"],
             "nb3Grid": list(cfg["nb3_grid"]),
+            "nb3Grid2x4": list(cfg["nb3_grid_2x4"]) if "nb3_grid_2x4" in cfg else None,
         }
 
         for pid, pdef in PERSPECTIVES.items():

@@ -34,6 +34,13 @@ ARCH_GRID = {
     "heroic_128": {"cell": 128, "foot_y": 110, "grid": (256, 144), "centers": [33, 96, 160, 223],  "base_y": 127},
 }
 
+# V5 Single-Shot 4:3 2x4 Grids (All 8 frames in ONE NB3 call — 50% cheaper & zero h0/h1 seam!)
+ARCH_GRID_2X4 = {
+    "chibi_32":  {"cell": 32, "foot_y": 27, "grid": (104, 78),  "centers": [14, 39, 64, 89],   "row_base_y": [35, 73],  "x_bounds": [0, 26, 52, 78, 104], "y_bounds": [0, 39, 78]},
+    "cozy_48":   {"cell": 48, "foot_y": 40, "grid": (140, 105), "centers": [18, 53, 88, 123],  "row_base_y": [48, 100], "x_bounds": [0, 35, 70, 105, 140], "y_bounds": [0, 52, 105]},
+    "studio_64": {"cell": 64, "foot_y": 58, "grid": (180, 135), "centers": [23, 68, 113, 158], "row_base_y": [60, 127], "x_bounds": [0, 45, 90, 135, 180], "y_bounds": [0, 67, 135]},
+}
+
 
 def is_magenta_bg(rgb):
     """Detects #FF00FF chroma-key background & pink-purple fringes cleanly."""
@@ -277,6 +284,7 @@ def extract_4_frames(img_path, archetype, ref2_path=None, out_strip_path=None):
 
     return {
         "archetype": archetype,
+        "layout": "1x4",
         "grid": [gw, gh],
         "leak_pct": round(leak_pct, 2),
         "var_score": round(var_score, 2),
@@ -285,14 +293,175 @@ def extract_4_frames(img_path, archetype, ref2_path=None, out_strip_path=None):
     }
 
 
+def sample_slot_virtual_grid(arr, sx, sy, vx0, vx1, vy0, vy1):
+    """Per-slot sub-pixel phase search + 3x3 inner-core median (eliminates cross-sheet drift on 2x4 cards!)."""
+    H, W = arr.shape[:2]
+    best_sc = 1e18
+    best_off = (0.0, 0.0)
+    shifts = (-0.45, -0.35, -0.25, -0.15, -0.05, 0.05, 0.15, 0.25, 0.35, 0.45)
+    for dy_f in shifts:
+        oy = dy_f * sy
+        ys1 = np.clip(np.round((np.arange(vy0, vy1) + 0.38) * sy + oy).astype(int), 0, H - 1)
+        ys2 = np.clip(np.round((np.arange(vy0, vy1) + 0.62) * sy + oy).astype(int), 0, H - 1)
+        for dx_f in shifts:
+            ox = dx_f * sx
+            xs1 = np.clip(np.round((np.arange(vx0, vx1) + 0.38) * sx + ox).astype(int), 0, W - 1)
+            xs2 = np.clip(np.round((np.arange(vx0, vx1) + 0.62) * sx + ox).astype(int), 0, W - 1)
+            a = arr[np.ix_(ys1, xs1)].astype(np.float32)
+            b = arr[np.ix_(ys2, xs2)].astype(np.float32)
+            c = arr[np.ix_(ys1, xs2)].astype(np.float32)
+            d = arr[np.ix_(ys2, xs1)].astype(np.float32)
+            sc = float((np.abs(a - b) + np.abs(c - d)).mean())
+            if sc < best_sc:
+                best_sc = sc
+                best_off = (ox, oy)
+    ox, oy = best_off
+    samples = []
+    for fy in (0.40, 0.50, 0.60):
+        ys = np.clip(np.round((np.arange(vy0, vy1) + fy) * sy + oy).astype(int), 0, H - 1)
+        for fx in (0.40, 0.50, 0.60):
+            xs = np.clip(np.round((np.arange(vx0, vx1) + fx) * sx + ox).astype(int), 0, W - 1)
+            samples.append(arr[np.ix_(ys, xs)])
+    stack = np.stack(samples, axis=0)
+    rgb = np.median(stack, axis=0).astype(np.uint8)
+    mad = np.abs(stack.astype(np.int16) - rgb[None].astype(np.int16)).mean(axis=-1)
+    strong_bg, _ = is_magenta_bg(rgb)
+    fg = ~strong_bg
+    leak = float((mad.mean(axis=0)[fg] > 18.0).mean() * 100.0) if np.any(fg) else 0.0
+    return rgb, leak, best_sc
+
+
+def extract_8_frames_2x4(img_path, archetype, ref2_path=None, out_strip_path=None):
+    """Extracts a single-shot 4:3 2x4 NB3 sheet directly into a clean 8-frame (cell*8, cell) strip."""
+    if archetype not in ARCH_GRID_2X4:
+        raise ValueError(f"2x4 single-shot layout is supported for {list(ARCH_GRID_2X4.keys())}; use 1x4 (h0+h1) for {archetype}.")
+    cfg = ARCH_GRID_2X4[archetype]
+    cell = cfg["cell"]
+    foot_y = cfg["foot_y"]
+    gw, gh = cfg["grid"]
+    centers = cfg["centers"]
+    row_base_y = cfg["row_base_y"]
+    x_bounds = cfg["x_bounds"]
+    y_bounds = cfg["y_bounds"]
+
+    im = Image.open(img_path).convert("RGB")
+    arr = np.array(im)
+    H, W = arr.shape[:2]
+    sx, sy = W / float(gw), H / float(gh)
+
+    strip = Image.new("RGBA", (cell * 8, cell), (0, 0, 0, 0))
+    frame_stats = []
+    leaks, vars_ = [], []
+
+    for f in range(8):
+        r, c = f // 4, f % 4
+        vx0, vx1 = x_bounds[c], x_bounds[c + 1]
+        vy0, vy1 = y_bounds[r], y_bounds[r + 1]
+        srgb, lk, vs = sample_slot_virtual_grid(arr, sx, sy, vx0, vx1, vy0, vy1)
+        leaks.append(lk)
+        vars_.append(vs)
+
+        slot = remove_magenta_and_defringe(srgb)
+        # Second-pass subtle pink-purple JPEG fringe strip strictly on 1px outer silhouette border
+        fg = slot[..., 3] > 0
+        bg = ~fg
+        bg_dil = np.roll(bg, 1, 0) | np.roll(bg, -1, 0) | np.roll(bg, 1, 1) | np.roll(bg, -1, 1)
+        edge = fg & bg_dil
+        sr = slot[..., 0].astype(np.int16)
+        sg = slot[..., 1].astype(np.int16)
+        sb = slot[..., 2].astype(np.int16)
+        pink_speck = edge & (sr > 95) & (sb > 95) & (sg < np.minimum(sr, sb) - 26) & (np.abs(sr - sb) < 65)
+        slot[pink_speck, 3] = 0
+
+        # Prune detached neighbor slivers & 1-2px specks
+        fg = slot[..., 3] > 0
+        sh, sw = fg.shape
+        visited = np.zeros((sh, sw), dtype=bool)
+        comps = []
+        for y in range(sh):
+            for x in range(sw):
+                if fg[y, x] and not visited[y, x]:
+                    q = [(y, x)]
+                    visited[y, x] = True
+                    pts = []
+                    touch = False
+                    qi = 0
+                    while qi < len(q):
+                        cy, cx = q[qi]
+                        qi += 1
+                        pts.append((cy, cx))
+                        if cx == 0 or cx == sw - 1 or cy == 0 or cy == sh - 1:
+                            touch = True
+                        for dy in (-1, 0, 1):
+                            for dx in (-1, 0, 1):
+                                if dy == 0 and dx == 0:
+                                    continue
+                                ny, nx = cy + dy, cx + dx
+                                if 0 <= ny < sh and 0 <= nx < sw and fg[ny, nx] and not visited[ny, nx]:
+                                    visited[ny, nx] = True
+                                    q.append((ny, nx))
+                    comps.append((len(pts), touch, pts))
+        if comps:
+            max_area = max(cp[0] for cp in comps)
+            for area, touch, pts in comps:
+                if (touch and area < max(40, int(max_area * 0.12))) or area <= 2:
+                    for py, px in pts:
+                        slot[py, px] = (0, 0, 0, 0)
+
+        ys, xs = np.where(slot[..., 3] > 0)
+        if len(ys) == 0:
+            frame_stats.append({"frame": f + 1, "h": 0, "w": 0})
+            continue
+        y_min, y_max = int(ys.min()), int(ys.max())
+        x_min, x_max = int(xs.min()), int(xs.max())
+        crop = slot[y_min:y_max + 1, x_min:x_max + 1]
+        fh, fw = crop.shape[:2]
+
+        # Direct exact grid mapping: preserves NB3's native cohesive head+spine motion & foot grounding with ZERO shear!
+        tx = (vx0 + x_min) - centers[c] + (cell // 2)
+        ty = (vy0 + y_min) - row_base_y[r] + foot_y
+        tx = max(0, min(cell - fw, tx))
+        ty = max(0, min(cell - fh, ty))
+        strip.paste(Image.fromarray(crop, "RGBA"), (f * cell + tx, ty))
+        frame_stats.append({"frame": f + 1, "h": fh, "w": fw, "tx": tx, "ty": ty, "y0": ty, "y1": ty + fh - 1})
+
+    if out_strip_path:
+        os.makedirs(os.path.dirname(os.path.abspath(out_strip_path)), exist_ok=True)
+        strip.save(out_strip_path)
+
+    return {
+        "archetype": archetype,
+        "layout": "2x4",
+        "grid": [gw, gh],
+        "leak_pct": round(float(np.mean(leaks)), 2) if leaks else 0.0,
+        "var_score": round(float(np.mean(vars_)), 2) if vars_ else 0.0,
+        "frames": frame_stats,
+        "out": out_strip_path,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", required=True, help="Raw NB3 16:9 image path")
+    ap.add_argument("--input", required=True, help="Raw NB3 image path (4:3 2x4 8-frame OR 16:9 1x4 4-frame)")
     ap.add_argument("--archetype", required=True, choices=list(ARCH_GRID.keys()))
-    ap.add_argument("--ref2", default=None, help="Matching ref2 pose card path for sub-pixel foot alignment")
-    ap.add_argument("--output", required=True, help="Output 4-frame transparent sprite strip PNG")
+    ap.add_argument("--layout", default="auto", choices=["auto", "1x4", "2x4"], help="Card layout (auto detects 4:3 2x4 vs 16:9 1x4)")
+    ap.add_argument("--ref2", default=None, help="Matching ref2 pose card path for sub-pixel alignment")
+    ap.add_argument("--output", required=True, help="Output transparent sprite strip PNG (8-frame for 2x4, 4-frame for 1x4)")
     args = ap.parse_args()
-    res = extract_4_frames(args.input, args.archetype, args.ref2, args.output)
+
+    layout = args.layout
+    if layout == "auto":
+        with Image.open(args.input) as im:
+            aspect = im.width / float(max(1, im.height))
+        if aspect < 1.50 and args.archetype in ARCH_GRID_2X4:
+            layout = "2x4"
+        else:
+            layout = "1x4"
+
+    if layout == "2x4":
+        res = extract_8_frames_2x4(args.input, args.archetype, args.ref2, args.output)
+    else:
+        res = extract_4_frames(args.input, args.archetype, args.ref2, args.output)
     print(json.dumps(res, ensure_ascii=False))
 
 
