@@ -14,7 +14,7 @@ Everything below is **100% clean-room original**, bundled right inside this ~11 
 | **⭐ `starters/`** | **12 Studio-Grade Style Starters** (`4 body archetypes × 3 art styles` + 2 bonus Xianxia `64×64` starters), each with a 1:1 transparent pixel PNG, a ready-to-drop `512×512 #FF00FF` NB3 card, and a copyable restyle prompt | **CC0-1.0** |
 | **🦴 `mannequins/`** | **24 Procedural V4 2-Bone IK Mannequin Sheets (1,152 frames total, zero clipping)** covering **Isometric 8-Dir (`iso8`)** + **Top-Down 4-Dir (`topdown4`)** × **`idle / walk / run`** × **`32 / 48 / 64 / 128px`**, plus every pre-sliced `16:9 #FF00FF` NB3 `ref2` pose card | **CC0-1.0** |
 | **🎭 `mannequins/actions/`** | **14 Universal Everyday NPC Action Skeletons** (`studio_64`, 2-dir & 4-dir, 4-frame loops — sleeping, tea-toasting, eating, chatting, arguing, bowing, clapping, waving, stretching, etc.) with strict `propScope` rules (zero furniture baked in!) | **CC0-1.0** |
-| **🛠️ `tools/`** | **3 Zero-Setup Python CLI Scripts** (`uv run --with pillow --with numpy`): V4 2-Bone IK generator (`build_mannequin_library.py`), lossless virtual-grid extractor with `0.0px` head-core anti-wobble (`extract_nb3_strip.py`), and one-click auto-mirroring sheet assembler + QC auditor (`assemble_sheet.py`) | **MIT** |
+| **🛠️ `tools/`** | **4 Zero-Setup Python CLI Scripts** (`uv run --with pillow --with numpy`): V4 2-Bone IK generator (`build_mannequin_library.py`), lossless virtual-grid extractor (`extract_nb3_strip.py`), **Zero-Boil Rigid Head/Hat Stabilizer (`stabilize_strip.py`)**, and one-click auto-mirroring sheet assembler + honest QC auditor (`assemble_sheet.py --lock-head`) | **MIT** |
 | **📖 `SKILL.md` & `references/`** | **Full Agent Runbook** (4-question onboarding, Pilot Gate anti-waste brake, Mode A Auto + Mode B Zero-API Web Relay), battle-tested NB3 prompt cookbook (`prompt-templates.md`), and Godot 4 / Unity / Phaser 3 / RPG Maker import cheat sheet (`engine-import-guide.md`) | **MIT** |
 | **🖥️ `viewer/index.html`** | **8-Tab Interactive Local Browser Viewer** with strict integer pixel scaling, 12-starter prompt copier, 8-dir compass inspector, and a **live WASD playable Top-Down 4-dir courtyard sandbox** | **MIT** |
 
@@ -143,14 +143,21 @@ uv run --with pillow --with numpy python3 tools/extract_nb3_strip.py \
   --ref2 mannequins/studio_64/topdown4/cards/ref2_walk_S_h0.png \
   --output my_char/strips/hero_S_h0.png
 
-# 2. One-click assemble + auto-mirror + automated zero-clip/zero-wobble QC
+# 2. One-click assemble + Zero-Boil Rigid Head/Hat Lock + auto-mirror + honest QC
 uv run --with pillow --with numpy python3 tools/assemble_sheet.py \
   --perspective topdown4 \
   --archetype studio_64 \
   --input-dir samples/topdown4 \
   --prefix cn_wuxia_studio_64 \
   --output my_char/out/cn_wuxia_walk_4dir.png \
+  --lock-head \
   --emit-meta
+
+# (Optional) Stabilize any standalone 8-frame strip (eliminates 1px big-hat/face boiling!)
+uv run --with pillow --with numpy python3 tools/stabilize_strip.py \
+  --input my_char/out/witch_SE_walk.png \
+  --output my_char/out/witch_SE_walk_zero_boil.png \
+  --lock-head
 
 # 3. Launch the 8-tab Interactive Viewer (Style Starter Gallery + 8-Dir Compass + WASD Sandbox!)
 python3 -m http.server 8899

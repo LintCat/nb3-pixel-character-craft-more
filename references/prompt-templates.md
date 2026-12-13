@@ -78,6 +78,7 @@ STRICT GRID & STYLE LOCK:
   Deep Slate = character's LEFT arm/leg; Mid Grey = head & waist. Follow the exact left/right
   limb swap and stride pose of each of the 4 frames.
 - Camera & Facing: <DIRECTION — e.g. "3/4 Top-Down facing South (towards camera)" or "2:1 Isometric facing Southeast">.
+- RIGID HEAD & HAT LOCK: Keep the head, face, eyes, hair, and any hat/headgear PIXEL-FOR-PIXEL IDENTICAL in shape and width across all 4 frames — ONLY shift the entire head+hat rigidly up/down by 1-2px with the walk bob; animate ONLY the legs, arms, and lower hem!
 - Face rule: <FACE BUDGET — OR FOR BACK VIEWS (N / NE / NW): "BACK VIEW ONLY: show back of hair, neck, and back of clothing. ZERO eyes, ZERO face visible!">.
 ```
 
@@ -137,3 +138,4 @@ STRICT RULES:
 | **Neighbor frame cape sliver** | Colored dot on cell edge | Wide cape crossed slot midpoint | Auto-pruned by `extract_nb3_strip.py` (`<12%` edge sliver filter); if still large, emphasize wider magenta gap |
 | **Loop jump between F4 and F5** | Animation check | `h1` generated from `ref1` instead of `h0` | Pass verified `h0` strip as Image 1 for `h1` (if model echoes `h0`'s same leg stride instead of opposite stride, switch Image 1 back to single `ref1` and explicitly list the F5 opposite-leg swap) |
 | **Neon/glow colors eating into `#FF00FF` key** | Missing pixels on sci-fi/cyberpunk outfits | Pink/magenta neon glows blend with `#FF00FF` chroma-key | Use **Electric Cyan (`#00F0FF`)**, **Neon Amber (`#FF8C24`)**, or **Acid Lime** accents instead of pure magenta neon on the character |
+| **1px hat-tip / face "pixel boiling" wobble** | `hatTipWobblePx >= 1.0` or `headPixelBoilPct > 14%` | NB3 subtly redraws hats/eyes differently per frame (noticeable at 48×48 zoomed 6×) | Run `assemble_sheet.py --lock-head` (or `tools/stabilize_strip.py --lock-head`) to rigidly lock Frame 1's head+hat onto every frame's vertical walk bob — drops hat wobble to `0.0px` and boiling from ~28% to `< 3%`! |

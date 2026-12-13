@@ -72,9 +72,9 @@ Inspect [STARTER_CATALOG.json](./starters/STARTER_CATALOG.json) and [MANNEQUIN_C
    - Explicitly specify the target virtual block height & head width from [prompt-templates.md](./references/prompt-templates.md) so `var_score < 2.2` and `leak_pct < 0.5%`.
    - Always generate `h0` (F1–F4) first, verify it, then pass the **verified `h0` output as Image 1** for `h1` (F5–F8) to guarantee 100% seamless loops.
    - For back views (`N`, `NE`, `NW`), strictly command: `BACK VIEW ONLY — back of hair & clothing, ZERO eyes or face`.
-4. **Head-Core Anti-Wobble Extraction & Auto-Mirroring**:
-   - Extract every raw 16:9 strip with [extract_nb3_strip.py](./tools/extract_nb3_strip.py) (sub-pixel phase align, 3×3 core median, `#FF00FF` flood-fill + defringe, seam-sliver prune, top-30% head-core X lock = `0.0px` wobble).
-   - Stitch & mirror with [assemble_sheet.py](./tools/assemble_sheet.py) for automated zero-clip QC + engine metadata.
+4. **Core-Band Anti-Wobble Extraction & Zero-Boil Rigid Head/Hat Lock**:
+   - Extract every raw 16:9 strip with [extract_nb3_strip.py](./tools/extract_nb3_strip.py) (10×10 full-period phase align, 3×3 core median, `#FF00FF` flood-fill + defringe, seam-sliver prune, and **core face+torso band [38%–70%] X lock** — immune to oversized witch hats!).
+   - Stitch & mirror with [assemble_sheet.py](./tools/assemble_sheet.py) — pass **`--lock-head`** (especially recommended for `32×32` / `48×48` or characters with big hats/headgear!) to run [stabilize_strip.py](./tools/stabilize_strip.py)'s **Zero-Boil Rigid Head+Hat Lock**, eliminating 1px AI pixel-boiling on hats/eyes while preserving full limb animation and vertical walk bob!
 
 ---
 
@@ -103,7 +103,7 @@ uv run --with pillow --with numpy python3 <SKILL_DIR>/tools/extract_nb3_strip.py
 - Repeat Step 2 for the remaining canonical directions (`S, E, NE, N` for `iso8`; `E, N` for `topdown4`).
 - Remember the **Back-View Zero-Eyes Rule** for `N` and `NE`!
 
-### Step 4 — One-Click Assemble, Auto-Mirror, QC & Engine Import
+### Step 4 — One-Click Assemble, Zero-Boil Stabilize, Auto-Mirror & Honest QC
 ```bash
 uv run --with pillow --with numpy python3 <SKILL_DIR>/tools/assemble_sheet.py \
   --perspective <topdown4|iso8> \
@@ -111,10 +111,11 @@ uv run --with pillow --with numpy python3 <SKILL_DIR>/tools/assemble_sheet.py \
   --input-dir pixel_chars/<char>/strips \
   --prefix <char> \
   --output pixel_chars/<char>/out/<char>_walk.png \
+  --lock-head \
   --emit-meta
 ```
-- Exit code `0` confirms `"pass": true` (`totalClipFrames: 0`, `totalEmptyFrames: 0`, `maxHeadCxWobblePx <= 2.0`).
-- Visually inspect the assembled sheet (`read_file`) and hand the user the exact FPS & `foot_y` pivot settings from [engine-import-guide.md](./references/engine-import-guide.md) (Godot 4, Unity, Phaser 3, RPG Maker).
+- `--lock-head` (or standalone `tools/stabilize_strip.py --lock-head` for a single strip) eliminates 1px AI pixel-boiling on hats, faces, and hair while keeping natural vertical walk bob and limb motion!
+- Check the honest QC report (`totalClipFrames`, `maxHatTipWobblePx`, `maxHeadPixelBoilPct`, `maxHeadCxWobblePx`). Visually inspect the assembled sheet (`read_file`) and hand the user the exact FPS & `foot_y` pivot settings from [engine-import-guide.md](./references/engine-import-guide.md).
 
 ---
 

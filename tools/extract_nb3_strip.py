@@ -253,12 +253,14 @@ def extract_4_frames(img_path, archetype, ref2_path=None, out_strip_path=None):
             # or use direct grid offset `y_min + dy_shift` (exact since NB3 painted right onto ref2's grid!).
             pass
 
-        # 2) Horizontal X: compute center of mass of HEAD / UPPER TORSO ONLY (top 30% of character height)
-        #    so swinging arms, capes, or trailing ribbons NEVER jerk the character's head left/right!
-        head_band_h = max(4, int(round(fh * 0.30)))
-        head_ys, head_xs = np.where(crop[:head_band_h, :, 3] > 0)
-        if len(head_xs):
-            head_cx_local = float(np.median(head_xs))
+        # 2) Horizontal X: compute center of mass of the CORE FACE + UPPER-TORSO BAND (38%..70% from top)
+        #    rather than top 30% — avoids being hijacked by asymmetric oversized hats (e.g. witch hats),
+        #    tall hairpins, swinging capes, or striding feet!
+        core_y0 = max(0, int(round(fh * 0.38)))
+        core_y1 = min(fh, max(core_y0 + 4, int(round(fh * 0.70))))
+        _, core_xs = np.where(crop[core_y0:core_y1, :, 3] > 0)
+        if len(core_xs):
+            head_cx_local = float(np.median(core_xs))
         else:
             head_cx_local = fw / 2.0
         tx = int(round(cell / 2.0 - head_cx_local))

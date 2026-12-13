@@ -52,6 +52,9 @@ import argparse
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from stabilize_strip import measure_strip_qc, find_core_dx, shift_frame, auto_detect_neck_y
+
 ARCH_CELL = {
     "chibi_32": 32,
     "cozy_48": 48,
@@ -152,46 +155,71 @@ def resolve_strip_path(input_dir, prefix, dir_code, half, pattern=None):
     return os.path.join(input_dir, candidates[0])
 
 
-def qc_row(row_im, cell, dir_code):
-    """Computes zero-clip check, bbox height range, and head-core horizontal stability."""
-    n_frames = row_im.width // cell
-    arr = np.array(row_im)
-    clip_frames = 0
-    heights = []
-    head_cxs = []
-    empty_frames = 0
+def stabilize_row_image(row_im, cell, lock_head=False, head_ratio=0.52, neck_y_override=None):
+    """Runs 2D core-band alignment and optional rigid head+hat lock on a single direction row."""
+    arr = np.array(row_im.convert("RGBA"))
+    n = arr.shape[1] // cell
+    if n < 2:
+        return row_im
+    frames = [arr[:, i * cell:(i + 1) * cell].copy() for i in range(n)]
+    y0s, hs = [], []
+    for fr in frames:
+        ys = np.where(fr[..., 3] > 0)[0]
+        if len(ys):
+            y0s.append(int(ys.min()))
+            hs.append(int(ys.max() - ys.min() + 1))
+        else:
+            y0s.append(0)
+            hs.append(0)
+    if hs[0] == 0:
+        return row_im
 
-    for i in range(n_frames):
-        sub = arr[:, i * cell:(i + 1) * cell]
-        alpha = sub[..., 3] > 0
-        ys, xs = np.where(alpha)
-        if len(ys) == 0:
-            empty_frames += 1
-            continue
-        y0, y1 = int(ys.min()), int(ys.max())
-        x0, x1 = int(xs.min()), int(xs.max())
-        h = y1 - y0 + 1
-        heights.append(h)
-        if y0 == 0 or y1 == cell - 1 or x0 == 0 or x1 == cell - 1:
-            clip_frames += 1
-        head_h = max(4, int(round(h * 0.30)))
-        _, hxs = np.where(alpha[y0:y0 + head_h, :])
-        if len(hxs):
-            head_cxs.append(float(np.median(hxs)))
+    ref = frames[0]
+    y0_ref, h_ref = y0s[0], hs[0]
+    aligned = [ref.copy()]
+    for i in range(1, n):
+        dx = find_core_dx(ref, frames[i], y0_ref, y0s[i], h_ref, max_shift=2)
+        aligned.append(shift_frame(frames[i], dx, 0))
 
-    wobble = round(max(head_cxs) - min(head_cxs), 2) if len(head_cxs) >= 2 else 0.0
-    return {
-        "dir": dir_code,
-        "frames": n_frames,
-        "emptyFrames": empty_frames,
-        "clipFrames": clip_frames,
-        "minH": min(heights) if heights else 0,
-        "maxH": max(heights) if heights else 0,
-        "headCxWobblePx": wobble,
-    }
+    bobs = [y0s[i] - y0_ref for i in range(n)]
+    if n == 8:
+        sym_bobs = bobs[:4] + bobs[:4]
+        for i in range(4, 8):
+            dy_adj = sym_bobs[i] - bobs[i]
+            if dy_adj != 0:
+                aligned[i] = shift_frame(aligned[i], 0, dy_adj)
+                bobs[i] = sym_bobs[i]
+
+    if lock_head:
+        neck_y = neck_y_override if neck_y_override is not None else auto_detect_neck_y(
+            aligned, [y0_ref + b for b in bobs], h_ref, default_ratio=head_ratio
+        )
+        head_tmpl = np.zeros_like(ref)
+        head_tmpl[:neck_y + 1, :] = aligned[0][:neck_y + 1, :]
+        for i in range(1, n):
+            bob = bobs[i]
+            cur = aligned[i].copy()
+            clear_end = max(0, min(cell, neck_y + bob))
+            cur[:clear_end, :] = (0, 0, 0, 0)
+            shifted_head = shift_frame(head_tmpl, 0, bob)
+            hm = shifted_head[..., 3] > 0
+            cur[hm] = shifted_head[hm]
+            aligned[i] = cur
+
+    return Image.fromarray(np.concatenate(aligned, axis=1), "RGBA")
 
 
-def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, pattern=None, emit_meta=False):
+def qc_row(row_im, cell, dir_code, head_ratio=0.52):
+    """Honest pixel-level stability audit (reports hat-tip jitter, width jitter & pixel boiling!)."""
+    arr = np.array(row_im.convert("RGBA"))
+    m = measure_strip_qc(arr, cell, neck_rel=head_ratio)
+    m["dir"] = dir_code
+    # Keep legacy field alias for backward compatibility (maps to torsoCxWobblePx)
+    m["headCxWobblePx"] = m["torsoCxWobblePx"]
+    return m
+
+
+def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, pattern=None, emit_meta=False, stabilize=False, lock_head=False, head_ratio=0.52, neck_y=None):
     spec = PERSPECTIVE_SPECS[perspective]
     cell = ARCH_CELL[archetype]
     n_frames = spec["frames"]
@@ -235,6 +263,8 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
             if im0.size != expected:
                 raise ValueError(f"Expected {expected} for {p0}, got {im0.size}")
             row_im.paste(im0, (0, 0))
+        if stabilize or lock_head:
+            row_im = stabilize_row_image(row_im, cell, lock_head=lock_head, head_ratio=head_ratio, neck_y_override=neck_y)
         canonical_rows[src_dir] = row_im
 
     if missing:
@@ -247,7 +277,7 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
         if do_flip:
             row_im = flip_strip_cells_h(row_im, cell)
         sheet.paste(row_im, (0, r_idx * cell))
-        row_reports.append(qc_row(row_im, cell, dir_code))
+        row_reports.append(qc_row(row_im, cell, dir_code, head_ratio=head_ratio))
 
     out_dir = os.path.dirname(os.path.abspath(output_path))
     if out_dir:
@@ -256,8 +286,13 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
 
     total_clips = sum(r["clipFrames"] for r in row_reports)
     total_empty = sum(r["emptyFrames"] for r in row_reports)
-    max_wobble = max((r["headCxWobblePx"] for r in row_reports), default=0.0)
+    max_wobble = max((r["torsoCxWobblePx"] for r in row_reports), default=0.0)
+    max_hat_wobble = max((r["hatTipWobblePx"] for r in row_reports), default=0.0)
+    max_boil = max((r["headPixelBoilPct"] for r in row_reports), default=0.0)
     passed = (total_clips == 0 and total_empty == 0 and max_wobble <= 2.0)
+    hint = None
+    if not lock_head and (max_hat_wobble >= 1.0 or max_boil >= 14.0):
+        hint = "Head/hat pixel boiling detected! Re-run with --lock-head for zero-boil rigid head+hat stabilization."
 
     report = {
         "output": output_path,
@@ -269,11 +304,16 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
         "rows": [r[0] for r in spec["rows"]],
         "canonicalDirsUsed": needed_sources,
         "autoMirroredDirs": [r[0] for r in spec["rows"] if r[2]],
+        "stabilized": bool(stabilize or lock_head),
+        "lockHead": bool(lock_head),
         "qc": {
             "pass": passed,
             "totalClipFrames": total_clips,
             "totalEmptyFrames": total_empty,
             "maxHeadCxWobblePx": max_wobble,
+            "maxHatTipWobblePx": max_hat_wobble,
+            "maxHeadPixelBoilPct": max_boil,
+            "hint": hint,
             "perRow": row_reports,
         },
     }
@@ -298,6 +338,10 @@ def main():
     ap.add_argument("--pattern", default=None, help="Optional custom format string with {prefix}, {dir}, {half}")
     ap.add_argument("--output", required=True, help="Output assembled sprite sheet PNG path")
     ap.add_argument("--emit-meta", action="store_true", help="Also emit sidecar .meta.json for engine import")
+    ap.add_argument("--stabilize", action="store_true", help="Run 2D core-band horizontal alignment & symmetric bob")
+    ap.add_argument("--lock-head", action="store_true", help="Zero-Boil Rigid Head+Hat Lock (eliminates hat/face 1px jitter)")
+    ap.add_argument("--head-ratio", type=float, default=0.52, help="Head+hat height fraction for --lock-head (default 0.52)")
+    ap.add_argument("--neck-y", type=int, default=None, help="Optional explicit chin/collar seam Y row")
     args = ap.parse_args()
 
     rep = assemble_sheet(
@@ -308,6 +352,10 @@ def main():
         output_path=args.output,
         pattern=args.pattern,
         emit_meta=args.emit_meta,
+        stabilize=args.stabilize,
+        lock_head=args.lock_head,
+        head_ratio=args.head_ratio,
+        neck_y=args.neck_y,
     )
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     if not rep["qc"]["pass"]:
