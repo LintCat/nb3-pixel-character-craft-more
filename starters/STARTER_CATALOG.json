@@ -105,7 +105,7 @@
       "nb3Card": "starters/studio_64/jp_urban_nb3_card.png",
       "iso8WalkRef2H0": "mannequins/studio_64/iso8/cards/ref2_walk_SE_h0.png",
       "topdown4WalkRef2H0": "mannequins/studio_64/topdown4/cards/ref2_walk_S_h0.png",
-      "restylePrompt": "Keep the EXACT studio-grade 64x64 (~2.7-head) Witchbrook/Eastward pixel craftsmanship, warm 1px closed outline, layered hair highlights, rich 4-tone shading, and jewel 2x2 anime eyes (ZERO cartoon mouth) from Image 1. Redesign the character into: <YOUR CHARACTER>. Solid #FF00FF magenta background, zero shadow."
+      "restylePrompt": "Keep the EXACT lush 56-59px tall studio-grade pixel craftsmanship on an exact 64x64 virtual grid (~2.7-head, head ~18px wide), soft colored 1px closed outline, silky layered hair highlights, rich 4-tone shading, and expressive 2x3 jewel anime eyes with a crisp 1px white specular catchlight (ZERO cartoon mouth, NEVER simplify to 1x2 dot eyes) from Image 1. Redesign the character into: <YOUR CHARACTER>. Solid #FF00FF magenta background, zero shadow."
     },
     {
       "id": "studio_64_cn_xianxia",
@@ -120,7 +120,7 @@
       "nb3Card": "starters/studio_64/cn_xianxia_nb3_card.png",
       "iso8WalkRef2H0": "mannequins/studio_64/iso8/cards/ref2_walk_SE_h0.png",
       "topdown4WalkRef2H0": "mannequins/studio_64/topdown4/cards/ref2_walk_S_h0.png",
-      "restylePrompt": "Keep the EXACT studio-grade 64x64 (~48-50px tall, ~2.7-head) Witchbrook/Xianxia pixel craftsmanship, crisp 1px closed dark outline, flowing layered robes, rich 4-tone shading, and jewel 2x2 colored anime eyes (ZERO cartoon mouth) from Image 1. Redesign the character into: <YOUR CHARACTER>. Solid #FF00FF magenta background, zero shadow."
+      "restylePrompt": "Keep the EXACT lush 56-59px tall Eastern Xianxia studio pixel craftsmanship on an exact 64x64 virtual grid (~2.7-head, head ~18px wide), soft dark-ink 1px closed outline, silky flowing hair & layered robes, rich 4-tone shading, and expressive 2x3 emerald jewel anime eyes with a crisp 1px white specular catchlight (ZERO cartoon mouth, NEVER simplify to 1x2 dot eyes) from Image 1. Redesign the character into: <YOUR CHARACTER>. Solid #FF00FF magenta background, zero shadow."
     },
     {
       "id": "studio_64_west_fantasy",
@@ -135,7 +135,7 @@
       "nb3Card": "starters/studio_64/west_fantasy_nb3_card.png",
       "iso8WalkRef2H0": "mannequins/studio_64/iso8/cards/ref2_walk_SE_h0.png",
       "topdown4WalkRef2H0": "mannequins/studio_64/topdown4/cards/ref2_walk_S_h0.png",
-      "restylePrompt": "Keep the EXACT studio-grade 64x64 (~2.7-head) Sea of Stars / Chrono Trigger pixel craftsmanship, crisp 1px closed outline, ornate silver-gold armor shading, layered hair, and jewel 2x2 sapphire eyes (ZERO cartoon mouth) from Image 1. Redesign the character into: <YOUR CHARACTER>. Solid #FF00FF magenta background, zero shadow."
+      "restylePrompt": "Keep the EXACT lush 56-59px tall Western Fantasy studio pixel craftsmanship on an exact 64x64 virtual grid (~2.7-head, head ~18px wide), soft warm colored 1px closed outline, gleaming metallic armor shading, layered hair highlights, and expressive 2x3 sapphire jewel anime eyes with a crisp 1px white specular catchlight (ZERO cartoon mouth, NEVER simplify to 1x2 dot eyes) from Image 1. Redesign the character into: <YOUR CHARACTER>. Solid #FF00FF magenta background, zero shadow."
     },
     {
       "id": "heroic_128_jp_urban",

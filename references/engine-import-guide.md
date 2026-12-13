@@ -10,7 +10,7 @@ Every sprite sheet assembled by `tools/assemble_sheet.py` uses **strict uniform 
 |---|---|---|---|---|
 | **`chibi_32`** | `32×32` | `27` | `(16, 27)` | `5px` |
 | **`cozy_48`** | `48×48` | `40` | `(24, 40)` | `8px` |
-| **`studio_64`** | `64×64` | `51` | `(32, 51)` | `13px` |
+| **`studio_64`** | `64×64` | `58` | `(32, 58)` | `6px` |
 | **`heroic_128`** | `128×128` | `110` | `(64, 110)` | `18px` |
 
 ### Recommended Animation FPS
@@ -37,7 +37,7 @@ Every sprite sheet assembled by `tools/assemble_sheet.py` uses **strict uniform 
    - **Texture**: drop `<char>_walk.png`
    - **Animation → Hframes**: `8` (`4` for universal actions)
    - **Animation → Vframes**: `4` (`topdown4`) or `8` (`iso8`)
-   - **Offset → Centered**: `ON`, **Offset Y**: `-(foot_y - cell/2)` — e.g. for `studio_64`: `-(51 - 32) = -19px` so the node's `(0, 0)` origin sits directly between the character's feet!
+   - **Offset → Centered**: `ON`, **Offset Y**: `-(foot_y - cell/2)` — e.g. for `studio_64`: `-(58 - 32) = -26px` so the node's `(0, 0)` origin sits directly between the character's feet!
 
 ---
 
@@ -49,7 +49,7 @@ Every sprite sheet assembled by `tools/assemble_sheet.py` uses **strict uniform 
    - **Pixels Per Unit**: `32` (or `16`/`64` matching your tilemap)
    - **Filter Mode**: **`Point (no filter)`**
    - **Compression**: **`None`** (prevents pixel color banding!)
-2. Open **Sprite Editor → Slice → Grid By Cell Size** (`32×32` / `48×48` / `64×64` / `128×128`), set **Pivot = Custom** with normalized Y = `(cell - foot_y) / cell` (e.g. `studio_64`: `X = 0.5, Y = 13/64 = 0.203125`), click **Slice → Apply**.
+2. Open **Sprite Editor → Slice → Grid By Cell Size** (`32×32` / `48×48` / `64×64` / `128×128`), set **Pivot = Custom** with normalized Y = `(cell - foot_y) / cell` (e.g. `studio_64`: `X = 0.5, Y = 6/64 = 0.09375`), click **Slice → Apply**.
 
 ---
 
@@ -72,8 +72,8 @@ this.load.spritesheet('hero_walk', 'out/hero_walk_4dir.png', {
   });
 });
 
-// Set foot anchor (studio_64: foot_y = 51 -> 51 / 64 = 0.796875)
-hero.setOrigin(0.5, 51 / 64);
+// Set foot anchor (studio_64: foot_y = 58 -> 58 / 64 = 0.90625)
+hero.setOrigin(0.5, 58 / 64);
 ```
 
 ---

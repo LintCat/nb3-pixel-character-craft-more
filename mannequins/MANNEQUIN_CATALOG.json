@@ -109,14 +109,14 @@
       "name": "精致等距学院/仙侠（全能主推）",
       "enName": "Studio Iso/RPG (64×64)",
       "cell": 64,
-      "footY": 51,
-      "targetH": "43–44px",
+      "footY": 58,
+      "targetH": "54–58px",
       "ratio": "~2.7 头身",
       "games": "Witchbrook · Sea of Stars 星之海 · Chrono Trigger",
-      "styleNote": "既有灵气又够画交领古风衣袍、披风、发簪与手持器物，全能首选标杆",
+      "styleNote": "56–59px 顶配精致标杆比例：柔色闭合描边、宝石高光大眼、层叠衣袍/披风/发簪/赛博机能装备细节全拉满，全能首选",
       "nb3Grid": [
-        128,
-        72
+        160,
+        90
       ]
     },
     "heroic_128": {

@@ -52,7 +52,7 @@ Pixel craft: 1px closed dark colored outline (warm dark brown/charcoal/deep ink,
 |---|---|---|
 | **`chibi_32`** | `~1.8-head ultra-cute chibi (~23-26 virtual pixel blocks tall, head ~11 blocks wide on a 96x54 virtual grid)` | `Clean 1x2 vertical dark pixel eyes + tiny 1px cheek blush only. NO white sclera, NO eyebrows, NO mouth.` |
 | **`cozy_48`** | `~2.2-head cozy indie RPG (~34-37 virtual pixel blocks tall, head ~13 blocks wide on a 128x72 virtual grid)` | `Clean 1x2 vertical dark pixel eyes (+ optional 1px blush). NO white sclera, NO thick eyebrows, NO cartoon mouth.` |
-| **`studio_64`** | `~2.7-head refined studio RPG (~44-49 virtual pixel blocks tall, head ~13-14 blocks wide on a 128x72 virtual grid)` | `Refined jewel 2x2 dark-colored anime pixel eyes (dark top lash + colored iris + 1px highlight) framed by cheek side-locks; ZERO cartoon mouth line, ZERO heavy eyebrows.` |
+| **`studio_64`** | `~2.7-head lush studio RPG (~55-59 virtual pixel blocks tall, head ~17-19 blocks wide on a 160x90 virtual grid for 4-frame strips or exact 64x64 grid for single ref1)` | `Expressive jewel 2x3 colored anime pixel eyes (dark top lash + colored iris + crisp 1px white specular catchlight) framed by cheek side-locks, soft colored closed 1px outline; ZERO cartoon mouth line, ZERO heavy eyebrows, NEVER simplify to 1x2 dot eyes.` |
 | **`heroic_128`** | `~3.7-head tall heroic HD tactical pixel (~86-90 virtual pixel blocks tall, head ~21 blocks wide on a 256x144 virtual grid)` | `Clean HD pixel anime eyes, delicate eyebrows, and subtle composed mouth; crisp armor/garment folds.` |
 
 ---

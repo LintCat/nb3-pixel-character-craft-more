@@ -7,7 +7,7 @@
 
 ## 📦 What's Included in This Skill? / 你安装后会拿到什么？
 
-Everything below is **100% clean-room original**, bundled right inside this ~11 MB repository (no paid third-party packs, no 3D-to-pixel blur, ready for commercial indie games):
+Everything below is **100% clean-room original**, bundled right inside this ~11 MB repository (procedural CC0 mannequins, zero 3D-to-pixel blur, ready for commercial indie games):
 
 | Module | What You Get | License |
 |---|---|---|
@@ -39,7 +39,7 @@ Never blindly upscale or downscale one skeleton! Each resolution tier has its ow
 |---|---|---|---|---|---|---|
 | **`chibi_32`** | `32×32` | `22–28px` | `~1.8` heads | Pokémon GBA/DS, Zelda: Minish Cap | `96×54` | `26.7×` |
 | **`cozy_48`** | `48×48` | `33–39px` | `~2.2` heads | Stardew Valley, Eastward, Moonlighter | `128×72` | `20.0×` |
-| **`studio_64`** ⭐ | `64×64` | `43–59px` | `~2.7` heads | Witchbrook, Sea of Stars, Chrono Trigger | `128×72` | `20.0×` |
+| **`studio_64`** ⭐ | `64×64` | `54–59px` | `~2.7` heads | Witchbrook, Sea of Stars, Chrono Trigger | `160×90` | `17.0×` |
 | **`heroic_128`** | `128×128` | `85–91px` | `~3.7` heads | Fire Emblem, Octopath HD, Castlevania | `256×144` | `10.6×` |
 
 ---
@@ -103,7 +103,7 @@ Make towns, teahouses, taverns, and classrooms feel genuinely alive without draw
 
 ### 💬 Copy-Paste Agent Prompts (Just Say This After Installing!)
 - **试水体验（仅 3 次生图）**：*"用 `nb3-pixel-character-craft`，拿 `studio_64` 的东方仙侠母版改成一个白发红衣女剑客，先试跑 1 个方向的走路动画给我看看。"*
-- **俯视 4 向 RPG（6 次生图）**：*"Use `nb3-pixel-character-craft` to restyle the `cozy_48` `jp_urban` starter into a café barista and generate a complete `topdown4` 4-direction walk spritesheet for Godot 4."*
+- **俯视 4 向咖啡师（6 次生图，56–59px 顶配档）**：*"Use `nb3-pixel-character-craft` to restyle the `studio_64` `jp_urban` starter (keep full 56–59px height & 2×3 jewel eyes!) into a café barista and generate a complete `topdown4` 4-direction walk spritesheet for Godot 4."*
 - **等距 8 向 + 日常动作**：*"用 `nb3-pixel-character-craft`，把我的角色图套上 `studio_64` 的 `iso8` 8向行走，再配一个坐桌喝茶和聊天通用动作。"*
 
 | Target Output | Canonical Dirs Generated | Auto-Mirrored Dirs | Total NB3 Calls |

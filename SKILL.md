@@ -47,7 +47,7 @@ Inspect [STARTER_CATALOG.json](./starters/STARTER_CATALOG.json) and [MANNEQUIN_C
 |---|---|---|---|---|---|---|
 | **`chibi_32`** | `32×32` | `22–26px` | `~1.8` heads | Pokémon GBA/DS, Zelda: Minish Cap | `96×54` (`26.7×`) | `jp_urban` · `cn_xianxia` · `west_fantasy` |
 | **`cozy_48`** | `48×48` | `33–39px` | `~2.2` heads | Stardew Valley, Eastward, Moonlighter | `128×72` (`20×`) | `jp_urban` · `cn_xianxia` · `west_fantasy` |
-| **`studio_64`** *(Flagship)* | `64×64` | `43–50px` | `~2.7` heads | Witchbrook, Sea of Stars, Chrono Trigger | `128×72` (`20×`) | `jp_urban` · `cn_xianxia` *(+sister/maple)* · `west_fantasy` |
+| **`studio_64`** *(Flagship)* | `64×64` | `54–59px` | `~2.7` heads | Witchbrook, Sea of Stars, Chrono Trigger | `160×90` (`17.0×`) | `jp_urban` · `cn_xianxia` *(+sister/maple)* · `west_fantasy` |
 | **`heroic_128`** | `128×128` | `85–91px` | `~3.7` heads | Fire Emblem, Octopath HD, Castlevania | `256×144` (`10.6×`) | `jp_urban` · `cn_xianxia` · `west_fantasy` |
 
 ### Generation Cost / NB3 Call Budget
@@ -66,7 +66,7 @@ Inspect [STARTER_CATALOG.json](./starters/STARTER_CATALOG.json) and [MANNEQUIN_C
 1. **Virtual-Pixel Block Law (`>= 10×` real px per virtual block)**: Always stamp onto our bundled 16:9 `#FF00FF` `ref2` cards (`mannequins/<arch>/<persp>/cards/ref2_<cycle>_<DIR>_<h0|h1>.png`) at `2K`. Never generate small sprites directly at 1×/2×.
 2. **Resolution-Aware Pixel Face Budget** *(prevents goofy faces)*:
    - `chibi_32` & `cozy_48`: clean `1×2` dark vertical eyes (+ optional `1px` blush). **NO white sclera, NO eyebrows, NO mouth.**
-   - `studio_64`: **Witchbrook / Xianxia jewel `2×2` colored anime eyes** (dark lash + colored iris + 1px highlight) framed by cheek side-locks. **ZERO cartoon mouth line, ZERO heavy eyebrows.**
+   - `studio_64`: **56–59px lush studio craft** — expressive **jewel `2×3` colored anime eyes with a crisp `1px` white specular catchlight** framed by cheek side-locks, soft colored closed outlines, silky layered hair highlights. **ZERO cartoon mouth line, ZERO heavy eyebrows, NEVER shrink to 43px dot-eyes.**
    - `heroic_128`: full HD anime pixel eyes, delicate eyebrows, and subtle expression.
 3. **Coarse Grid Lock + `h0 -> h1` Continuity + Back-View Zero-Eyes**:
    - Explicitly specify the target virtual block height & head width from [prompt-templates.md](./references/prompt-templates.md) so `var_score < 2.2` and `leak_pct < 0.5%`.

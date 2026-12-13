@@ -5,7 +5,7 @@ Extracts crisp 1-pixel-exact transparent sprites from a 16:9 Nano Banana 3 outpu
 generated against any ref2 mannequin pose card in our 4-archetype library:
   - chibi_32   : virtual grid 96x54   -> 32x32 cells
   - cozy_48    : virtual grid 128x72  -> 48x48 cells
-  - studio_64  : virtual grid 128x72  -> 64x64 cells
+  - studio_64  : virtual grid 160x90  -> 64x64 cells (54-59px lush studio character)
   - heroic_128 : virtual grid 256x144 -> 128x128 cells
 
 Method:
@@ -30,7 +30,7 @@ SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCH_GRID = {
     "chibi_32":   {"cell": 32,  "foot_y": 27,  "grid": (96, 54),   "centers": [13, 36, 59, 82],    "base_y": 46},
     "cozy_48":    {"cell": 48,  "foot_y": 40,  "grid": (128, 72),  "centers": [17, 48, 79, 110],   "base_y": 58},
-    "studio_64":  {"cell": 64,  "foot_y": 51,  "grid": (128, 72),  "centers": [17, 48, 79, 110],   "base_y": 60},
+    "studio_64":  {"cell": 64,  "foot_y": 58,  "grid": (160, 90),  "centers": [20, 60, 100, 140],  "base_y": 75},
     "heroic_128": {"cell": 128, "foot_y": 110, "grid": (256, 144), "centers": [33, 96, 160, 223],  "base_y": 127},
 }
 
@@ -54,9 +54,10 @@ def find_best_grid_offset(arr, gw, gh):
     sy = H / float(gh)
     best_score = 1e18
     best_off = (0.0, 0.0)
-    # Test 5x5 sub-pixel phase shifts in [-0.35, +0.35] of one virtual cell
-    for dy_frac in (-0.30, -0.15, 0.0, 0.15, 0.30):
-        for dx_frac in (-0.30, -0.15, 0.0, 0.15, 0.30):
+    # Test 10x10 full-period sub-pixel phase shifts in [-0.45, +0.45] so we NEVER land on a virtual pixel seam!
+    shifts = (-0.45, -0.35, -0.25, -0.15, -0.05, 0.05, 0.15, 0.25, 0.35, 0.45)
+    for dy_frac in shifts:
+        for dx_frac in shifts:
             ox = dx_frac * sx
             oy = dy_frac * sy
             xs1 = np.clip(np.round((np.arange(gw) + 0.35) * sx + ox).astype(int), 0, W - 1)
