@@ -1,0 +1,318 @@
+"""
+One-Click Game-Engine Sprite Sheet Assembler & Auto-Mirroring QC Tool (CC0)
+===========================================================================
+Stitches extracted 4-frame NB3 strips (h0 = F1..F4, h1 = F5..F8) for canonical
+directions into a complete game-ready sprite sheet (Godot 4 / Unity / Phaser / RPG Maker),
+with automatic horizontal mirroring to save 40% generation cost:
+
+  - iso8     (8 dirs x 8 frames):
+      Input canonical dirs : S, SE, E, NE, N  (5 dirs x 2 halves = 10 NB3 calls)
+      Auto-mirrored dirs   : NW <- flip(NE), W <- flip(E), SW <- flip(SE)
+      Output row order     : 0:S, 1:SE, 2:E, 3:NE, 4:N, 5:NW, 6:W, 7:SW
+
+  - topdown4 (4 dirs x 8 frames):
+      Input canonical dirs : S, E, N          (3 dirs x 2 halves = 6 NB3 calls)
+      Auto-mirrored dirs   : W <- flip(E)
+      Output row order     : 0:S, 1:E, 2:N, 3:W
+
+  - action2  (2 dirs x 4 frames):
+      Input canonical dirs : SE               (1 dir x 1 call)
+      Auto-mirrored dirs   : SW <- flip(SE)
+      Output row order     : 0:SE, 1:SW
+
+  - action4  (4 dirs x 4 frames):
+      Input canonical dirs : SE, NE           (2 dirs x 1 call = 2 calls)
+      Auto-mirrored dirs   : SW <- flip(SE), NW <- flip(NE)
+      Output row order     : 0:SE, 1:SW, 2:NE, 3:NW
+
+Usage examples:
+  # Assemble a 4-direction Top-Down walk sheet (reads {prefix}_{DIR}_{h0|h1}.png):
+  uv run --with pillow --with numpy python3 tools/assemble_sheet.py \\
+    --perspective topdown4 \\
+    --archetype studio_64 \\
+    --input-dir samples/topdown4 \\
+    --prefix cn_wuxia_studio_64 \\
+    --output out/cn_wuxia_walk_4dir.png \\
+    --emit-meta
+
+  # Assemble an 8-direction Isometric walk sheet:
+  uv run --with pillow --with numpy python3 tools/assemble_sheet.py \\
+    --perspective iso8 \\
+    --archetype studio_64 \\
+    --input-dir ./strips \\
+    --prefix hero_walk \\
+    --output ./out/hero_walk_8dir.png \\
+    --emit-meta
+"""
+
+import os
+import sys
+import json
+import argparse
+import numpy as np
+from PIL import Image
+
+ARCH_CELL = {
+    "chibi_32": 32,
+    "cozy_48": 48,
+    "studio_64": 64,
+    "heroic_128": 128,
+}
+
+PERSPECTIVE_SPECS = {
+    "iso8": {
+        "frames": 8,
+        "halves": ("h0", "h1"),
+        "rows": [
+            ("S",  "S",  False),
+            ("SE", "SE", False),
+            ("E",  "E",  False),
+            ("NE", "NE", False),
+            ("N",  "N",  False),
+            ("NW", "NE", True),
+            ("W",  "E",  True),
+            ("SW", "SE", True),
+        ],
+    },
+    "topdown4": {
+        "frames": 8,
+        "halves": ("h0", "h1"),
+        "rows": [
+            ("S", "S", False),
+            ("E", "E", False),
+            ("N", "N", False),
+            ("W", "E", True),
+        ],
+    },
+    "action2": {
+        "frames": 4,
+        "halves": (None,),
+        "rows": [
+            ("SE", "SE", False),
+            ("SW", "SE", True),
+        ],
+    },
+    "action4": {
+        "frames": 4,
+        "halves": (None,),
+        "rows": [
+            ("SE", "SE", False),
+            ("SW", "SE", True),
+            ("NE", "NE", False),
+            ("NW", "NE", True),
+        ],
+    },
+}
+
+
+def flip_strip_cells_h(strip_im, cell):
+    """Horizontally mirrors each cell in place (preserves frame order F1..FN)."""
+    n_frames = strip_im.width // cell
+    out = Image.new("RGBA", strip_im.size, (0, 0, 0, 0))
+    for i in range(n_frames):
+        fr = strip_im.crop((i * cell, 0, (i + 1) * cell, cell))
+        out.paste(fr.transpose(Image.FLIP_LEFT_RIGHT), (i * cell, 0))
+    return out
+
+
+def resolve_strip_path(input_dir, prefix, dir_code, half, pattern=None):
+    """Finds matching strip PNG using custom pattern or standard naming conventions."""
+    if pattern:
+        rel = pattern.format(prefix=prefix, dir=dir_code, half=half or "")
+        return rel if os.path.isabs(rel) else os.path.join(input_dir, rel)
+
+    candidates = []
+    if half:
+        if prefix:
+            candidates.extend([
+                f"{prefix}_{dir_code}_{half}.png",
+                f"{prefix}_{dir_code.lower()}_{half}.png",
+                f"{prefix}-{dir_code}-{half}.png",
+            ])
+        candidates.extend([
+            f"{dir_code}_{half}.png",
+            f"{dir_code.lower()}_{half}.png",
+        ])
+    else:
+        if prefix:
+            candidates.extend([
+                f"{prefix}_{dir_code}.png",
+                f"{prefix}_{dir_code.lower()}.png",
+                f"{prefix}.png" if dir_code == "SE" else f"{prefix}_{dir_code}.png",
+            ])
+        candidates.extend([
+            f"{dir_code}.png",
+            f"{dir_code.lower()}.png",
+        ])
+
+    for name in candidates:
+        p = os.path.join(input_dir, name)
+        if os.path.exists(p):
+            return p
+    return os.path.join(input_dir, candidates[0])
+
+
+def qc_row(row_im, cell, dir_code):
+    """Computes zero-clip check, bbox height range, and head-core horizontal stability."""
+    n_frames = row_im.width // cell
+    arr = np.array(row_im)
+    clip_frames = 0
+    heights = []
+    head_cxs = []
+    empty_frames = 0
+
+    for i in range(n_frames):
+        sub = arr[:, i * cell:(i + 1) * cell]
+        alpha = sub[..., 3] > 0
+        ys, xs = np.where(alpha)
+        if len(ys) == 0:
+            empty_frames += 1
+            continue
+        y0, y1 = int(ys.min()), int(ys.max())
+        x0, x1 = int(xs.min()), int(xs.max())
+        h = y1 - y0 + 1
+        heights.append(h)
+        if y0 == 0 or y1 == cell - 1 or x0 == 0 or x1 == cell - 1:
+            clip_frames += 1
+        head_h = max(4, int(round(h * 0.30)))
+        _, hxs = np.where(alpha[y0:y0 + head_h, :])
+        if len(hxs):
+            head_cxs.append(float(np.median(hxs)))
+
+    wobble = round(max(head_cxs) - min(head_cxs), 2) if len(head_cxs) >= 2 else 0.0
+    return {
+        "dir": dir_code,
+        "frames": n_frames,
+        "emptyFrames": empty_frames,
+        "clipFrames": clip_frames,
+        "minH": min(heights) if heights else 0,
+        "maxH": max(heights) if heights else 0,
+        "headCxWobblePx": wobble,
+    }
+
+
+def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, pattern=None, emit_meta=False):
+    spec = PERSPECTIVE_SPECS[perspective]
+    cell = ARCH_CELL[archetype]
+    n_frames = spec["frames"]
+    n_rows = len(spec["rows"])
+
+    # Load canonical rows
+    canonical_rows = {}
+    needed_sources = []
+    for _, src_dir, _ in spec["rows"]:
+        if src_dir not in needed_sources:
+            needed_sources.append(src_dir)
+
+    missing = []
+    for src_dir in needed_sources:
+        row_im = Image.new("RGBA", (cell * n_frames, cell), (0, 0, 0, 0))
+        if spec["halves"] == ("h0", "h1"):
+            p0 = resolve_strip_path(input_dir, prefix, src_dir, "h0", pattern)
+            p1 = resolve_strip_path(input_dir, prefix, src_dir, "h1", pattern)
+            if not os.path.exists(p0):
+                missing.append(p0)
+                continue
+            if not os.path.exists(p1):
+                missing.append(p1)
+                continue
+            im0 = Image.open(p0).convert("RGBA")
+            im1 = Image.open(p1).convert("RGBA")
+            expected = (cell * 4, cell)
+            if im0.size != expected:
+                raise ValueError(f"Expected {expected} for {p0}, got {im0.size}")
+            if im1.size != expected:
+                raise ValueError(f"Expected {expected} for {p1}, got {im1.size}")
+            row_im.paste(im0, (0, 0))
+            row_im.paste(im1, (cell * 4, 0))
+        else:
+            p0 = resolve_strip_path(input_dir, prefix, src_dir, None, pattern)
+            if not os.path.exists(p0):
+                missing.append(p0)
+                continue
+            im0 = Image.open(p0).convert("RGBA")
+            expected = (cell * 4, cell)
+            if im0.size != expected:
+                raise ValueError(f"Expected {expected} for {p0}, got {im0.size}")
+            row_im.paste(im0, (0, 0))
+        canonical_rows[src_dir] = row_im
+
+    if missing:
+        raise FileNotFoundError("Missing canonical strip(s):\n  " + "\n  ".join(missing))
+
+    sheet = Image.new("RGBA", (cell * n_frames, cell * n_rows), (0, 0, 0, 0))
+    row_reports = []
+    for r_idx, (dir_code, src_dir, do_flip) in enumerate(spec["rows"]):
+        row_im = canonical_rows[src_dir]
+        if do_flip:
+            row_im = flip_strip_cells_h(row_im, cell)
+        sheet.paste(row_im, (0, r_idx * cell))
+        row_reports.append(qc_row(row_im, cell, dir_code))
+
+    out_dir = os.path.dirname(os.path.abspath(output_path))
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+    sheet.save(output_path)
+
+    total_clips = sum(r["clipFrames"] for r in row_reports)
+    total_empty = sum(r["emptyFrames"] for r in row_reports)
+    max_wobble = max((r["headCxWobblePx"] for r in row_reports), default=0.0)
+    passed = (total_clips == 0 and total_empty == 0 and max_wobble <= 2.0)
+
+    report = {
+        "output": output_path,
+        "perspective": perspective,
+        "archetype": archetype,
+        "cellSize": [cell, cell],
+        "sheetSize": [sheet.width, sheet.height],
+        "cols": n_frames,
+        "rows": [r[0] for r in spec["rows"]],
+        "canonicalDirsUsed": needed_sources,
+        "autoMirroredDirs": [r[0] for r in spec["rows"] if r[2]],
+        "qc": {
+            "pass": passed,
+            "totalClipFrames": total_clips,
+            "totalEmptyFrames": total_empty,
+            "maxHeadCxWobblePx": max_wobble,
+            "perRow": row_reports,
+        },
+    }
+
+    if emit_meta:
+        meta_path = os.path.splitext(output_path)[0] + ".meta.json"
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=2, ensure_ascii=False)
+        report["metaFile"] = meta_path
+
+    return report
+
+
+def main():
+    ap = argparse.ArgumentParser(
+        description="Assemble NB3 extracted strips into a mirrored game-ready sprite sheet with QC."
+    )
+    ap.add_argument("--perspective", required=True, choices=list(PERSPECTIVE_SPECS.keys()))
+    ap.add_argument("--archetype", required=True, choices=list(ARCH_CELL.keys()))
+    ap.add_argument("--input-dir", required=True, help="Directory containing extracted 4-frame strip PNGs")
+    ap.add_argument("--prefix", default="", help="Filename prefix (e.g. cn_wuxia_studio_64)")
+    ap.add_argument("--pattern", default=None, help="Optional custom format string with {prefix}, {dir}, {half}")
+    ap.add_argument("--output", required=True, help="Output assembled sprite sheet PNG path")
+    ap.add_argument("--emit-meta", action="store_true", help="Also emit sidecar .meta.json for engine import")
+    args = ap.parse_args()
+
+    rep = assemble_sheet(
+        perspective=args.perspective,
+        archetype=args.archetype,
+        input_dir=args.input_dir,
+        prefix=args.prefix,
+        output_path=args.output,
+        pattern=args.pattern,
+        emit_meta=args.emit_meta,
+    )
+    print(json.dumps(rep, indent=2, ensure_ascii=False))
+    if not rep["qc"]["pass"]:
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()
