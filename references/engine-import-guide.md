@@ -12,6 +12,7 @@ Every sprite sheet assembled by `tools/assemble_sheet.py` uses **strict uniform 
 | **`cozy_48`** | `48×48` | `40` | `(24, 40)` | `8px` |
 | **`studio_64`** | `64×64` | `58` | `(32, 58)` | `6px` |
 | **`heroic_128`** | `128×128` | `110` | `(64, 110)` | `18px` |
+| **`side_chibi_64`** *(V2 `side2`)* | `64×64` | `59` | `(32, 59)` | `5px` |
 
 ### Recommended Animation FPS
 
@@ -21,10 +22,14 @@ Every sprite sheet assembled by `tools/assemble_sheet.py` uses **strict uniform 
 | **Run** | `8` | **`11–13 FPS`** (`12 FPS` sweet spot) | Yes |
 | **Idle** | `8` | **`5–7 FPS`** | Yes |
 | **Universal Everyday Actions** | `4` | **`4–6 FPS`** | Yes |
+| **`side2` 2D Side-Scroller Walk (`walk1`)** | `4` | **`5.55 FPS`** (`180ms/frame` sweet spot!) | Yes |
+| **`side2` 2D Side-Scroller Run / Dash** | `4` | **`8–9 FPS`** (`115–125ms/frame`) | Yes |
+| **`side2` 2D Side-Scroller Idle / Jump** | `4` | **`4–6 FPS`** (Jump: loop `No`) | Idle: Yes / Jump: No |
 
 ### Row Index Order (Matches `.meta.json`)
 - **`topdown4`** (`4 rows × 8 cols`): Row `0 = S (Down)`, `1 = E (Right)`, `2 = N (Up)`, `3 = W (Left)`
 - **`iso8`** (`8 rows × 8 cols`): Row `0 = S`, `1 = SE`, `2 = E`, `3 = NE`, `4 = N`, `5 = NW`, `6 = W`, `7 = SW`
+- **`side2`** (`2 rows × 4 cols`, `256×128` for `side_chibi_64`): Row `0 = R (Right)`, `1 = L (Left, auto-mirrored)`
 - **`action2`** (`2 rows × 4 cols`): Row `0 = SE`, `1 = SW`
 - **`action4`** (`4 rows × 4 cols`): Row `0 = SE`, `1 = SW`, `2 = NE`, `3 = NW`
 

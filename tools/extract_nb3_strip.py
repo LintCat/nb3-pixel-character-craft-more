@@ -28,10 +28,11 @@ from PIL import Image
 SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ARCH_GRID = {
-    "chibi_32":   {"cell": 32,  "foot_y": 27,  "grid": (96, 54),   "centers": [13, 36, 59, 82],    "base_y": 46},
-    "cozy_48":    {"cell": 48,  "foot_y": 40,  "grid": (128, 72),  "centers": [17, 48, 79, 110],   "base_y": 58},
-    "studio_64":  {"cell": 64,  "foot_y": 58,  "grid": (160, 90),  "centers": [20, 60, 100, 140],  "base_y": 75},
-    "heroic_128": {"cell": 128, "foot_y": 110, "grid": (256, 144), "centers": [33, 96, 160, 223],  "base_y": 127},
+    "chibi_32":      {"cell": 32,  "foot_y": 27,  "grid": (96, 54),   "centers": [13, 36, 59, 82],    "base_y": 46},
+    "cozy_48":       {"cell": 48,  "foot_y": 40,  "grid": (128, 72),  "centers": [17, 48, 79, 110],   "base_y": 58},
+    "studio_64":     {"cell": 64,  "foot_y": 58,  "grid": (160, 90),  "centers": [20, 60, 100, 140],  "base_y": 75},
+    "heroic_128":    {"cell": 128, "foot_y": 110, "grid": (256, 144), "centers": [33, 96, 160, 223],  "base_y": 127},
+    "side_chibi_64": {"cell": 64,  "foot_y": 59,  "grid": (192, 108), "centers": [24, 72, 120, 168],  "base_y": 92},
 }
 
 # V5 Single-Shot 4:3 2x4 Grids (All 8 frames in ONE NB3 call — 50% cheaper & zero h0/h1 seam!)
@@ -440,11 +441,220 @@ def extract_8_frames_2x4(img_path, archetype, ref2_path=None, out_strip_path=Non
     }
 
 
+def _detect_native_period(grad_1d, p_min=6.0, p_max=10.5, n=226):
+    """Detects exact native NB3 virtual-pixel block pitch via gradient autocorrelation."""
+    best_s, best_p = -1.0, (p_min + p_max) * 0.5
+    L = len(grad_1d)
+    for p in np.linspace(p_min, p_max, n):
+        mx = max(
+            float(grad_1d[np.clip(np.round(np.arange(ph, L, p)).astype(int), 0, L - 1)].mean())
+            for ph in np.linspace(0, p, 12, endpoint=False)
+        )
+        if mx > best_s:
+            best_s, best_p = mx, float(p)
+    return best_p
+
+
+def extract_4_frames_auto_pitch(img_path, archetype, out_strip_path=None):
+    """V2 Native-Pitch Auto-Extractor for 1x4 16:9 strips (especially side_chibi_64 / side2).
+    Automatically measures NB3's exact rendered virtual-pixel block size via gradient autocorrelation,
+    strictly clamps each slot to prevent wide-hair neighbor bleed, cleans enclosed magenta holes,
+    despills JPEG magenta fringe on outer outlines, locks flat ground & zero-drift head X.
+    """
+    from collections import deque
+
+    meta = ARCH_GRID[archetype]
+    cell = meta["cell"]
+    foot_y = meta["foot_y"]
+    gw, gh = meta["grid"]
+
+    im = Image.open(img_path).convert("RGB")
+    W, H = im.size
+    arr = np.array(im, dtype=np.float32)
+
+    nom_x = W / float(gw)
+    nom_y = H / float(gh)
+    gx = np.abs(np.diff(arr, axis=1)).mean(axis=(0, 2))
+    gy = np.abs(np.diff(arr, axis=0)).mean(axis=(1, 2))
+    step_x = _detect_native_period(gx, max(4.0, nom_x * 0.80), nom_x * 1.28, 201)
+    step_y = _detect_native_period(gy, max(4.0, nom_y * 0.80), nom_y * 1.28, 201)
+
+    r0, g0, b0 = arr[..., 0], arr[..., 1], arr[..., 2]
+    fg_raw = ~((r0 > 200) & (b0 > 200) & (g0 < 60))
+    slot_w_raw = W // 4
+    vw = min(cell - 4, int(round((slot_w_raw / step_x) + 4)))
+    vh = min(cell, int(round(62)))
+
+    strip = Image.new("RGBA", (cell * 4, cell), (0, 0, 0, 0))
+    frame_stats = []
+    leaks = []
+
+    for i in range(4):
+        sx_lo = i * slot_w_raw
+        sx_hi = (i + 1) * slot_w_raw - 1
+        ys_r, xs_r = np.where(fg_raw[:, sx_lo:sx_hi + 1])
+        if len(ys_r) == 0:
+            frame_stats.append({"frame": i + 1, "h": 0, "w": 0})
+            continue
+        cx_raw = sx_lo + 0.5 * (int(xs_r.min()) + int(xs_r.max()))
+        y_bot_raw = int(ys_r.max()) + 0.5
+
+        x_origin = cx_raw - (vw * 0.5) * step_x
+        y_origin = y_bot_raw - (vh - 2) * step_y
+
+        best_score, best_off = -1e18, (0.5, 0.5)
+        for ix in range(16):
+            ox = (ix + 0.5) / 16.0
+            xs = np.clip(x_origin + (np.arange(vw) + ox) * step_x, sx_lo, sx_hi).astype(int)
+            for iy in range(16):
+                oy = (iy + 0.5) / 16.0
+                ys = np.clip(y_origin + (np.arange(vh) + oy) * step_y, 0, H - 1).astype(int)
+                sub = arr[np.ix_(ys, xs)]
+                r, g, b = sub[..., 0], sub[..., 1], sub[..., 2]
+                pure_bg = (r > 220) & (g < 40) & (b > 220)
+                fringe = (r > 125) & (b > 125) & (g < np.minimum(r, b) - 40) & (~pure_bg)
+                outline = (r < 45) & (g < 45) & (b < 45)
+                score = float(outline.sum()) * 1.4 - float(fringe.sum()) * 7.0
+                if score > best_score:
+                    best_score, best_off = score, (ox, oy)
+
+        ox, oy = best_off
+        xs_raw = x_origin + (np.arange(vw) + ox) * step_x
+        out_of_slot = (xs_raw < sx_lo) | (xs_raw > sx_hi)
+        xs = np.clip(xs_raw, sx_lo, sx_hi).astype(int)
+        ys = np.clip(y_origin + (np.arange(vh) + oy) * step_y, 0, H - 1).astype(int)
+        slot = arr[np.ix_(ys, xs)].astype(np.uint8)
+        slot[:, out_of_slot] = [255, 0, 255]
+
+        r, g, b = slot[..., 0].astype(int), slot[..., 1].astype(int), slot[..., 2].astype(int)
+        is_mag = (r > 135) & (b > 135) & (g < np.minimum(r, b) - 48) & (np.abs(r - b) < 75)
+
+        bg = np.zeros((vh, vw), dtype=bool)
+        q = deque()
+        for y in range(vh):
+            for x in (0, vw - 1):
+                if is_mag[y, x] and not bg[y, x]:
+                    bg[y, x] = True; q.append((y, x))
+        for x in range(vw):
+            for y in (0, vh - 1):
+                if is_mag[y, x] and not bg[y, x]:
+                    bg[y, x] = True; q.append((y, x))
+        while q:
+            cy, cx = q.popleft()
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ny, nx = cy + dy, cx + dx
+                if 0 <= ny < vh and 0 <= nx < vw and not bg[ny, nx] and is_mag[ny, nx]:
+                    bg[ny, nx] = True; q.append((ny, nx))
+
+        # Enclosed magenta holes & adjacent fringe cleanup
+        bg |= (r > 165) & (b > 165) & (g < np.minimum(r, b) - 42) & (np.abs(r - b) < 55)
+        dil_bg = np.roll(bg, 1, 0) | np.roll(bg, -1, 0) | np.roll(bg, 1, 1) | np.roll(bg, -1, 1)
+        bg |= (~bg) & dil_bg & (r > 110) & (b > 110) & (g < np.minimum(r, b) - 32) & (np.abs(r - b) < 65)
+
+        # Despill dark/warm outer outline JPEG magenta bleed strictly touching transparent bg
+        dil_bg2 = np.roll(bg, 1, 0) | np.roll(bg, -1, 0) | np.roll(bg, 1, 1) | np.roll(bg, -1, 1)
+        outline_spill = (~bg) & dil_bg2 & (r < 120) & (b < 120) & (g < 40) & (r > g + 20) & (b > g + 20)
+        warm_outline_spill = (~bg) & dil_bg2 & (r >= 120) & (r < 190) & (g < 65) & (b > g + 30) & (r > g + 65)
+        slot_clean = slot.copy()
+        slot_clean[outline_spill] = [20, 16, 16]
+        slot_clean[warm_outline_spill] = [54, 30, 26]
+
+        rgba = np.zeros((vh, vw, 4), dtype=np.uint8)
+        rgba[..., :3] = slot_clean
+        rgba[..., 3] = np.where(bg, 0, 255)
+
+        fg = rgba[..., 3] > 0
+        leak = fg & (r > 155) & (b > 155) & (g < np.minimum(r, b) - 55) & (np.abs(r - b) < 55)
+        leaks.append(100.0 * float(leak.sum()) / max(1, int(fg.sum())))
+
+        ys_f, xs_f = np.where(fg)
+        if len(ys_f) == 0:
+            frame_stats.append({"frame": i + 1, "h": 0, "w": 0})
+            continue
+        y0_s, y1_s = int(ys_f.min()), int(ys_f.max())
+        x0_s, x1_s = int(xs_f.min()), int(xs_f.max())
+        _, hxs = np.where(fg[y0_s:y0_s + max(2, int((y1_s - y0_s) * 0.35)), :])
+        dx = int(round((cell * 0.5) - float(hxs.mean())))
+        dy = foot_y - y1_s
+
+        cell_arr = np.zeros((cell, cell, 4), dtype=np.uint8)
+        for yy in range(y0_s, y1_s + 1):
+            ty = yy + dy
+            if 0 <= ty < cell:
+                for xx in range(x0_s, x1_s + 1):
+                    tx = xx + dx
+                    if 0 <= tx < cell and rgba[yy, xx, 3] > 0:
+                        cell_arr[ty, tx] = rgba[yy, xx]
+        strip.paste(Image.fromarray(cell_arr, "RGBA"), (i * cell, 0))
+        cy, cx = np.where(cell_arr[..., 3] > 0)
+        frame_stats.append({
+            "frame": i + 1,
+            "h": int(cy.max() - cy.min() + 1),
+            "w": int(cx.max() - cx.min() + 1),
+            "y0": int(cy.min()),
+            "y1": int(cy.max()),
+        })
+
+    if out_strip_path:
+        os.makedirs(os.path.dirname(os.path.abspath(out_strip_path)), exist_ok=True)
+        strip.save(out_strip_path)
+
+    # Zero-wobble integer X-alignment of F2..F4 against F1 using top-45% head template (eliminates ±0.5 rounding snap!)
+    f0_arr = np.array(strip.crop((0, 0, cell, cell)))
+    ys0, _ = np.where(f0_arr[..., 3] > 0)
+    if len(ys0) > 0:
+        y0_ref, y1_ref = int(ys0.min()), int(ys0.max())
+        h_band = max(8, int((y1_ref - y0_ref) * 0.45))
+        ref_head = f0_arr[y0_ref:y0_ref + h_band, :, :3].astype(np.float32)
+        ref_mask = f0_arr[y0_ref:y0_ref + h_band, :, 3] > 0
+        for fi in range(1, 4):
+            fi_arr = np.array(strip.crop((fi * cell, 0, (fi + 1) * cell, cell)))
+            ysi, _ = np.where(fi_arr[..., 3] > 0)
+            if len(ysi) == 0:
+                continue
+            y0_i = int(ysi.min())
+            if y0_i + h_band > cell:
+                continue
+            best_dx, best_err = 0, 1e18
+            for dx_try in (-2, -1, 0, 1, 2):
+                rolled = np.roll(fi_arr, dx_try, axis=1)
+                head_i = rolled[y0_i:y0_i + h_band, :, :3].astype(np.float32)
+                mask_i = rolled[y0_i:y0_i + h_band, :, 3] > 0
+                both = ref_mask & mask_i
+                union = ref_mask | mask_i
+                if not np.any(union):
+                    continue
+                iou_pen = (1.0 - float(both.sum()) / float(union.sum())) * 255.0
+                col_err = float(np.abs(head_i[both] - ref_head[both]).mean()) if np.any(both) else 255.0
+                err = col_err + iou_pen * 1.5
+                if err < best_err:
+                    best_err, best_dx = err, dx_try
+            if best_dx != 0:
+                fixed = np.zeros_like(fi_arr)
+                if best_dx > 0:
+                    fixed[:, best_dx:] = fi_arr[:, :-best_dx]
+                else:
+                    fixed[:, :best_dx] = fi_arr[:, -best_dx:]
+                strip.paste(Image.fromarray(fixed, "RGBA"), (fi * cell, 0))
+        if out_strip_path:
+            strip.save(out_strip_path)
+
+    return {
+        "archetype": archetype,
+        "layout": "1x4-auto-pitch",
+        "nativePitch": [round(step_x, 3), round(step_y, 3)],
+        "leak_pct": round(float(np.mean(leaks)), 2) if leaks else 0.0,
+        "frames": frame_stats,
+        "out": out_strip_path,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", required=True, help="Raw NB3 image path (4:3 2x4 8-frame OR 16:9 1x4 4-frame)")
     ap.add_argument("--archetype", required=True, choices=list(ARCH_GRID.keys()))
     ap.add_argument("--layout", default="auto", choices=["auto", "1x4", "2x4"], help="Card layout (auto detects 4:3 2x4 vs 16:9 1x4)")
+    ap.add_argument("--auto-pitch", action="store_true", help="Use V2 native-pitch gradient-autocorrelation extractor (default ON for side_chibi_64)")
     ap.add_argument("--ref2", default=None, help="Matching ref2 pose card path for sub-pixel alignment")
     ap.add_argument("--output", required=True, help="Output transparent sprite strip PNG (8-frame for 2x4, 4-frame for 1x4)")
     args = ap.parse_args()
@@ -460,6 +670,8 @@ def main():
 
     if layout == "2x4":
         res = extract_8_frames_2x4(args.input, args.archetype, args.ref2, args.output)
+    elif args.auto_pitch or args.archetype == "side_chibi_64":
+        res = extract_4_frames_auto_pitch(args.input, args.archetype, args.output)
     else:
         res = extract_4_frames(args.input, args.archetype, args.ref2, args.output)
     print(json.dumps(res, ensure_ascii=False))

@@ -54,6 +54,7 @@ Pixel craft: 1px closed dark colored outline (warm dark brown/charcoal/deep ink,
 | **`cozy_48`** | `~2.2-head cozy indie RPG (~34-37 virtual pixel blocks tall, head ~13 blocks wide on a 140x105 2x4 grid or 128x72 1x4 grid)` | `Clean 1x2 vertical dark pixel eyes (+ optional 1px blush). NO white sclera, NO thick eyebrows, NO cartoon mouth.` |
 | **`studio_64`** | `~2.7-head lush studio RPG (~54-59 virtual pixel blocks tall, head ~17-19 blocks wide on a 180x135 2x4 grid, 160x90 1x4 grid, or exact 64x64 ref1)` | `Expressive jewel 2x3 colored anime pixel eyes (dark top lash + colored iris + crisp 1px white specular catchlight) framed by cheek side-locks, soft colored closed 1px outline; ZERO cartoon mouth line, ZERO heavy eyebrows, NEVER simplify to 1x2 dot eyes.` |
 | **`heroic_128`** | `~3.7-head tall heroic HD tactical pixel (~86-90 virtual pixel blocks tall, head ~21 blocks wide on a 256x144 1x4 grid)` | `Clean HD pixel anime eyes, delicate eyebrows, and subtle composed mouth; crisp armor/garment folds.` |
+| **`side_chibi_64`** *(V2 2D Side-Scroller)* | `~1.8-head super-deformed 2D side-scroller chibi (~54-58 virtual pixel blocks tall, huge wide head = 50% height, slim narrow body, chubby rounded hands, flat horizontal shoes on a 192x108 1x4 grid)` | `Bright porcelain skin with soft rosy cheeks, big glossy anime eyes with white specular shine, tiny cute 1-2px neutral closed dot mouth (NO wide teeth grin!), glossy horizontal hair highlight band, crisp 1px PURE SOLID BLACK (#000000) outer outline around all hair, head, hands, body & shoes.` |
 
 ---
 
@@ -166,7 +167,45 @@ STRICT RULES:
 
 ---
 
-## 6. QC Metrics & Failure Recovery
+## 6. Template S1 & S2 (V2 NEW!) — 2D Side-Scroller Chibi (`side_chibi_64` / `side2` · MapleStory Style)
+
+**Only 2 NB3 calls total for a complete playable Left + Right 2D side-scroller walk!**
+- **Step 1 (`ref1` · `1:1`, `1K`)**: Pass `Image 1 = <SKILL_DIR>/mannequins/side_chibi_64/side2/cards/ref_pose_idle_R.png` (plus an optional style master or character photo) to establish the exact ~1.8-head proportions, bright porcelain shading, glossy eyes, tiny neutral closed dot mouth, and **1px pure black (`#000000`) outer pixel outline all around hair & body**.
+- **Step 2 (`walk / run / jump / idle` · `16:9`, `2K` · 1 call = ALL 4 frames, Left auto-mirrored!)**:
+  - `Image 1 = ref1` (your locked `side2` character)
+  - `Image 2 = <SKILL_DIR>/mannequins/side_chibi_64/side2/cards/ref2_<cycle>_R_1x4.png`
+
+```text
+Generate a 16:9 (2K / high-res) crisp 2D side-scroller chibi pixel-art sprite sheet with
+4 characters in a single horizontal row (1x4) on a completely flat, solid pure magenta (#FF00FF) background.
+
+Stamp the exact super-deformed chibi character from Image 1 onto the EXACT 4 poses, positions,
+proportions, limb angles, chubby rounded hands, flat horizontal shoes, and SYMMETRIC 1-PIXEL BOUNCE
+of the 4 greyscale mannequins in Image 2 (all 4 frames facing RIGHT):
+
+CRITICAL V2 side2 RULES:
+1. SYMMETRIC 1px WALK BOUNCE: Frame 1 and Frame 3 are 1 pixel HIGHER (UP); Frame 2 and Frame 4
+   are 1 pixel LOWER (DOWN) — match Image 2's exact vertical positions pixel-for-pixel!
+2. ZERO HAIR SHIMMER LOCK: Keep the head, face, hair outline, and hair highlight band 100%
+   PIXEL-IDENTICAL across all 4 frames — NEVER redraw or shift hair highlights between frames!
+3. PROTRUDING HANDS VISIBILITY (DO NOT BURY FRONT HAND BEHIND HAIR OR DARK CLOTHES!):
+   - Frame 1 (UP) & Frame 3 (UP): BOTH bright chubby rounded hands MUST clearly protrude OUTSIDE
+     the silhouette (front/far hand sticking out RIGHT in front of torso/hair, back/near hand
+     sticking out LEFT behind hip) with crisp 1px solid black outlines!
+   - Frame 2 (DOWN -1px): wide horizontal scissor leg stride (far leg forward flat, near leg back);
+     near hand tucked cleanly forward across waist.
+   - Frame 4 (DOWN -1px): energetic wide stride (near leg forward flat, far leg bent & kicked UP
+     behind); front hand raised HIGH near cheek, back hand swung wide behind torso!
+4. Pure crisp hand-pixeled 2D pixel art matching Image 2's exact 192x108 virtual pixel grid,
+   1px pure black (#000000) outer outline around all hair/body/shoes, ZERO blur, ZERO anti-aliasing,
+   ZERO drop shadows, ZERO ground line, ZERO text. Flat #FF00FF magenta everywhere outside sprites.
+```
+
+> **Tip**: Extract with `tools/extract_nb3_strip.py --archetype side_chibi_64` (V2 `--auto-pitch` runs automatically via gradient autocorrelation + slot clamping + outline despill!) and assemble Left + Right with `tools/assemble_sheet.py --perspective side2 --archetype side_chibi_64` (**recommended playback: `180ms/frame` ≈ `5.55 FPS`**).
+
+---
+
+## 7. QC Metrics & Failure Recovery
 
 | Symptom | Metric Signal | Root Cause | Fix |
 |---|---|---|---|
@@ -180,3 +219,5 @@ STRICT RULES:
 | **Robotic "chicken-head" frozen head on `studio_64`+** | `neckShearSpanPx >= 2.0` or head feels detached | Rigid `--lock-head` or `"RIGID HEAD LOCK"` prompt froze head pixels while shoulders moved underneath | **Turn OFF `--lock-head` on `studio_64`/`heroic_128`** and use V5 single-shot `2×4` cards + **Template B0** (`NATURAL LIVING MOTION`)! |
 | **Floating feet / inverted heel strike** | `floatingFootAlert: true` (`F4→F5 < 0` or `F8→F1 < 0`) | Whole frames were shifted vertically by head-top `y0` (`--sym-bob`), lifting planted feet off the ground | Keep `--sym-bob` OFF (default in v1.3!) and prefer single-shot `2×4` cards so all 8 frames share one ground plane |
 | **Long robes hiding legs / merged dark stride** | Low `minFootSpanPx` (`<= 8px`) on contact/passing frames | Dark robe hem + dark pants + dark boots merge into one silhouette | Add a front-slit robe hem + bright ankle wraps / contrasting warm boots in the character prompt |
+| **`side2` front hand vanishes on `f0`/`f2` then flashes on `f3`** | Visual check on 4-frame side-scroller walk | Long hair or dark sweater buried the protruding front hand on passing frames | Use V2 `ref2_walk_R_1x4.png` (wide outward chubby hands) + **Template S2** explicitly commanding BOTH bright hands visible outside hair/outfit on F1 & F3 |
+| **`side2` hair highlight shimmer across frames** | Subtle twinkle on hair crown/bangs | NB3 redrew hair highlight blocks differently per frame or bounced 2px | Use **Template S2** (`ZERO HAIR SHIMMER LOCK` + `1px PURE BLACK #000000 outer hair outline`) and extract with `--archetype side_chibi_64` (`--auto-pitch`) |

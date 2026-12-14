@@ -71,6 +71,24 @@
         }
       ],
       "canonicalCount": 3
+    },
+    "side2": {
+      "label": "2D 横版卷轴 2 向 (Side-Scroller Chibi · MapleStory Style)",
+      "dirs": [
+        {
+          "code": "R",
+          "dirNum": 2,
+          "yaw": 72.0
+        },
+        {
+          "code": "L",
+          "dirNum": 6,
+          "yaw": 288.0
+        }
+      ],
+      "canonicalCount": 1,
+      "framesPerCycle": 4,
+      "recommendedWalkMs": 180
     }
   },
   "archetypes": {
@@ -144,6 +162,31 @@
       "nb3Grid": [
         256,
         144
+      ],
+      "nb3Grid2x4": null
+    },
+    "side_chibi_64": {
+      "id": "side_chibi_64",
+      "name": "2D 横版萌系大头（冒险岛风格）",
+      "enName": "Side-Scroller Chibi (64×64)",
+      "cell": 64,
+      "footY": 58,
+      "targetH": "54–58px",
+      "ratio": "~1.8 头身",
+      "games": "MapleStory 冒险岛 · 2D 横版萌系 MMO / 平台冒险",
+      "styleNote": "头身解耦（头 24° 微正脸显双眼 + 身体 72° 纯 2D 横版平地），对称 1px 轻弹步态（180ms/帧），大圆手外露防遮挡；仅需 1 次 NB3 1×4 调用即可自动镜像左右双向",
+      "perspectives": [
+        "side2"
+      ],
+      "cycles": [
+        "idle",
+        "walk",
+        "run",
+        "jump"
+      ],
+      "nb3Grid": [
+        192,
+        108
       ],
       "nb3Grid2x4": null
     }

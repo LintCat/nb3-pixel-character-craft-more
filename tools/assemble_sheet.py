@@ -60,6 +60,7 @@ ARCH_CELL = {
     "cozy_48": 48,
     "studio_64": 64,
     "heroic_128": 128,
+    "side_chibi_64": 64,
 }
 
 PERSPECTIVE_SPECS = {
@@ -85,6 +86,16 @@ PERSPECTIVE_SPECS = {
             ("E", "E", False),
             ("N", "N", False),
             ("W", "E", True),
+        ],
+    },
+    "side2": {
+        "frames": 4,
+        "halves": (None,),
+        "recommendedFps": 5.55,
+        "frameDurationMs": 180,
+        "rows": [
+            ("R", "R", False),
+            ("L", "R", True),
         ],
     },
     "action2": {
@@ -158,7 +169,7 @@ def resolve_strip_path(input_dir, prefix, dir_code, half, pattern=None):
 def stabilize_row_image(row_im, cell, lock_head=False, head_ratio=None, neck_y_override=None):
     """Runs ground-safe whole-body alignment and optional rigid head+hat lock on a single direction row."""
     if head_ratio is None:
-        head_ratio = ARCH_HEAD_RATIO.get(cell, 0.40)
+        head_ratio = 0.50 if archetype == "side_chibi_64" else ARCH_HEAD_RATIO.get(cell, 0.40)
     arr = np.array(row_im.convert("RGBA"))
     n = arr.shape[1] // cell
     if n < 2:
@@ -218,7 +229,7 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
     spec = PERSPECTIVE_SPECS[perspective]
     cell = ARCH_CELL[archetype]
     if head_ratio is None:
-        head_ratio = ARCH_HEAD_RATIO.get(cell, 0.40)
+        head_ratio = 0.50 if archetype == "side_chibi_64" else ARCH_HEAD_RATIO.get(cell, 0.40)
     n_frames = spec["frames"]
     n_rows = len(spec["rows"])
 
@@ -321,6 +332,8 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
         "sheetSize": [sheet.width, sheet.height],
         "cols": n_frames,
         "rows": [r[0] for r in spec["rows"]],
+        "recommendedFps": spec.get("recommendedFps", 10.0),
+        "frameDurationMs": spec.get("frameDurationMs", 100),
         "canonicalDirsUsed": needed_sources,
         "autoMirroredDirs": [r[0] for r in spec["rows"] if r[2]],
         "stabilized": bool(stabilize or lock_head),
