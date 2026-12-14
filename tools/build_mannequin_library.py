@@ -161,7 +161,7 @@ ARCHETYPES = {
         "sh_y": 36.4, "sh_x": 7.7,
         "upper_arm": 7.45, "fore_arm": 6.9, "arm_ra": 3.35, "arm_rb": 2.75, "hand_r": 2.9,
         "leg_ra": 3.9, "leg_rb": 3.3, "ankle_r": 2.7, "foot_r": 3.05, "toe_len": 3.1, "ankle_y0": 3.1,
-        "walk_stride": 8.4, "walk_lift": 3.8, "walk_bob": 1.0, "walk_arm_amp": 18.5,
+        "walk_stride": 8.4, "walk_lift": 3.8, "walk_bob": 1.0, "walk_arm_amp": 14.5,
         "walk_foot_x_scale": 0.74,
         "front_stride_scale": 0.78, "front_lift_scale": 0.80,
         "run_stride": 10.0, "run_lift": 5.4, "run_bob": 1.05, "run_lean": 13.5, "run_arm_amp": 36.0,
@@ -189,12 +189,12 @@ ARCHETYPES = {
         "chest_rx": 8.3, "chest_ry": 9.8, "chest_rz": 6.0, "chest_y": 57.5,
         "waist_rx": 6.6, "waist_ry": 5.4, "waist_rz": 5.3, "waist_y": 44.5,
         "hip_y": 38.5, "hip_x": 4.7,
-        "sh_y": 62.5, "sh_x": 9.6,
-        "upper_arm": 13.0, "fore_arm": 12.2, "arm_ra": 3.15, "arm_rb": 2.55, "hand_r": 2.75,
-        "arm_out_mult": 1.35,
+        "sh_y": 61.5, "sh_x": 9.0,
+        "upper_arm": 12.6, "fore_arm": 11.8, "arm_ra": 3.05, "arm_rb": 2.5, "hand_r": 2.7,
+        "arm_out_mult": 1.15,
         "leg_ra": 4.25, "leg_rb": 3.25, "ankle_r": 2.55, "foot_r": 3.05, "toe_len": 4.4, "ankle_y0": 3.4,
         "stance_x": 0.4, "walk_foot_x_scale": 0.72,
-        "walk_stride": 11.4, "walk_lift": 4.8, "walk_bob": 1.4, "walk_arm_amp": 19.0,
+        "walk_stride": 11.4, "walk_lift": 4.8, "walk_bob": 1.4, "walk_arm_amp": 14.0,
         "front_stride_scale": 0.68, "front_lift_scale": 0.72,
         "run_stride": 16.4, "run_lift": 9.4, "run_bob": 3.0, "run_lean": 15.5, "run_arm_amp": 42.0,
         "idle_stagger": 2.2, "idle_bob": 1.3,
@@ -450,8 +450,8 @@ def build_frame(cfg, pitch_sin, kind, f_idx, dir_code_num, yaw_deg):
         bob = cfg["walk_bob"] * WALK_BOB_TABLE[pr]
         # Subtle weight shift over planted stance leg on Passing frames (p=2 right, p=6 left)
         hip_sway = -0.55 * (cfg["cell"] / 64.0) * math.sin(ang)
-        lean_deg = 3.5 + 1.2 * math.cos(2.0 * ang)
-        twist_deg = 10.5 * s_r
+        lean_deg = 3.2 + 1.0 * math.cos(2.0 * ang)
+        twist_deg = 5.5 * s_r
         fs = cfg.get("front_stride_scale", 0.88)
         fl = cfg.get("front_lift_scale", 0.92)
         stride = cfg["walk_stride"] * (fs if dir_code_num in (0, 4) else 1.0)
@@ -462,16 +462,20 @@ def build_frame(cfg, pitch_sin, kind, f_idx, dir_code_num, yaw_deg):
         l_foot_lift = lift_amp * WALK_LIFT_TABLE[pl]
         r_toe_pitch = WALK_PITCH_TABLE[pr]
         l_toe_pitch = WALK_PITCH_TABLE[pl]
-        # Relaxed pendulum arm swing with 1-frame forearm follow-through lag (NO stiff horizontal arms!)
+        # V5.2 Natural relaxed pendulum arm swing:
+        # - Gentle asymmetric swing (slightly shorter back-swing prevents far-arm disappearing/collar-lump!)
+        # - Natural 18..38 deg elbow curve on forward swing (NO straight zombie-plank arm on F1/F8!)
         arm_amp = cfg["walk_arm_amp"]
-        r_arm_swing = -arm_amp * math.cos(ang)
-        l_arm_swing = -arm_amp * math.cos(ang + math.pi)
-        ang_lag = ang - (2.0 * math.pi * 0.75 / 8.0)
-        r_fwd_lag = max(0.0, -math.cos(ang_lag))
-        l_fwd_lag = max(0.0, math.cos(ang_lag))
-        r_elbow_bend = 8.0 + 16.0 * r_fwd_lag
-        l_elbow_bend = 8.0 + 16.0 * l_fwd_lag
-        arm_out = 0.55 * (cfg["cell"] / 64.0) * cfg.get("arm_out_mult", 1.0)
+        r_raw = -math.cos(ang)
+        l_raw = -math.cos(ang + math.pi)
+        r_arm_swing = arm_amp * (r_raw if r_raw >= 0 else r_raw * 0.72)
+        l_arm_swing = arm_amp * (l_raw if l_raw >= 0 else l_raw * 0.72)
+        ang_lag = ang - (2.0 * math.pi * 0.45 / 8.0)
+        r_fwd_curve = 0.5 - 0.5 * math.cos(ang_lag)
+        l_fwd_curve = 0.5 + 0.5 * math.cos(ang_lag)
+        r_elbow_bend = 16.0 + 22.0 * r_fwd_curve
+        l_elbow_bend = 16.0 + 22.0 * l_fwd_curve
+        arm_out = 0.75 * (cfg["cell"] / 64.0) * cfg.get("arm_out_mult", 1.0)
 
     elif kind == "run":
         use_inline_foot = True
@@ -541,7 +545,8 @@ def build_frame(cfg, pitch_sin, kind, f_idx, dir_code_num, yaw_deg):
         r1 = math.radians(swing_deg + lean_deg * 0.30)
         el = (sh[0] + side_sign * arm_out, sh[1] - upper_arm * math.cos(r1), sh[2] + upper_arm * math.sin(r1))
         r2 = r1 + math.radians(elbow_deg)
-        hand = (el[0] - side_sign * 0.25 * (cfg["cell"] / 64.0), el[1] - fore_arm * math.cos(r2), el[2] + fore_arm * math.sin(r2))
+        # Keep hand naturally outside the hip/thigh silhouette (NEVER tuck inward across the groin!)
+        hand = (el[0] + side_sign * 0.15 * (cfg["cell"] / 64.0), el[1] - fore_arm * math.cos(r2), el[2] + fore_arm * math.sin(r2))
         return sh, el, hand
 
     r_sh, r_el, r_hand = build_arm(-1.0, r_arm_swing, r_elbow_bend)

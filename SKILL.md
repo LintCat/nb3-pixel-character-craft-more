@@ -14,7 +14,7 @@ description: >-
 
 **Pick a Studio Style Starter → Restyle it into your character in Nano Banana 3 → Stamp onto CC0 8-Dir / 4-Dir 2-Bone IK Mannequins → Extract & Auto-Assemble a game-ready sprite sheet.**
 
-- **Why Style Starters + Mannequins?** Generating a crisp, studio-grade pixel character from pure text is hard; **restyling an already-perfected Style Starter (`starters/`) in NB3** inherits exact pixel block density, jewel eyes, closed outlines, and 4-tone shading in one shot — then stamping onto our **CC0 V5 Soft-Spine 2-Bone IK mannequins (`mannequins/`)** locks grounded foot planting and natural living-spine animation across all directions.
+- **Why Style Starters + Mannequins?** Generating a crisp, studio-grade pixel character from pure text is hard; **restyling an already-perfected Style Starter (`starters/`) in NB3** inherits exact pixel block density, jewel eyes, closed outlines, and 4-tone shading in one shot — then stamping onto our **CC0 V5.2 Soft-Spine + Natural-Arm 2-Bone IK mannequins (`mannequins/`)** locks grounded foot planting and natural living-spine animation across all directions.
 - **V5 Single-Shot `2×4` (NEW — 50% Lower Cost & Zero Half-Cycle Seam!)**: For `chibi_32`, `cozy_48`, and `studio_64`, use the bundled **4:3 `2×4` cards (`ref2_<cycle>_<DIR>_2x4.png`)** to generate **all 8 frames in ONE single NB3 call** — halving generation cost (`5 calls` for full 8-dir `iso8`, `3 calls` for full 4-dir `topdown4`), eliminating `h0/h1` height drift, and preserving natural head-shoulder motion! (`heroic_128` uses `16:9` `h0 + h1` cards to stay above the `10×` virtual pixel law.)
 - **2 camera perspectives**: `iso8` (2:1 Isometric 8-dir) & `topdown4` (3/4 Top-Down 4-dir).
 - **4 iconic body archetypes**: `chibi_32` · `cozy_48` · `studio_64` *(Flagship)* · `heroic_128`.
@@ -138,4 +138,4 @@ Use `<SKILL_DIR>/mannequins/actions/cards/ref2_uni_*.png` (4-frame loops, see [A
 cd <SKILL_DIR> && python3 -m http.server 8899
 # Open http://127.0.0.1:8899/viewer/
 ```
-- Regenerate or customize all 24 V4 2-Bone IK mannequins procedurally via `<SKILL_DIR>/tools/build_mannequin_library.py`.
+- Regenerate or customize all 24 V5.2 2-Bone IK mannequins procedurally via `<SKILL_DIR>/tools/build_mannequin_library.py`.

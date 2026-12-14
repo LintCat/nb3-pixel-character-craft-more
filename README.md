@@ -12,7 +12,7 @@ Everything below is **100% clean-room original**, bundled right inside this ~11 
 | Module | What You Get | License |
 |---|---|---|
 | **⭐ `starters/`** | **12 Studio-Grade Style Starters** (`4 body archetypes × 3 art styles` + 2 bonus Xianxia `64×64` starters), each with a 1:1 transparent pixel PNG, a ready-to-drop `512×512 #FF00FF` NB3 card, and a copyable restyle prompt | **CC0-1.0** |
-| **🦴 `mannequins/`** | **24 Procedural V5 Soft-Spine 2-Bone IK Mannequin Sheets (1,152 frames total, zero clipping)** covering **Isometric 8-Dir (`iso8`)** + **Top-Down 4-Dir (`topdown4`)** × **`idle / walk / run`** × **`32 / 48 / 64 / 128px`**, plus **72 Single-Shot `4:3 2×4` NB3 cards** (all 8 frames in 1 call!) and legacy `16:9` `h0/h1` cards | **CC0-1.0** |
+| **🦴 `mannequins/`** | **24 Procedural V5.2 Soft-Spine + Natural-Arm 2-Bone IK Mannequin Sheets (1,152 frames total, zero clipping)** covering **Isometric 8-Dir (`iso8`)** + **Top-Down 4-Dir (`topdown4`)** × **`idle / walk / run`** × **`32 / 48 / 64 / 128px`**, plus **72 Single-Shot `4:3 2×4` NB3 cards** (all 8 frames in 1 call!) and legacy `16:9` `h0/h1` cards | **CC0-1.0** |
 | **🎭 `mannequins/actions/`** | **14 Universal Everyday NPC Action Skeletons** (`studio_64`, 2-dir & 4-dir, 4-frame loops — sleeping, tea-toasting, eating, chatting, arguing, bowing, clapping, waving, stretching, etc.) with strict `propScope` rules (zero furniture baked in!) | **CC0-1.0** |
 | **🛠️ `tools/`** | **4 Zero-Setup Python CLI Scripts** (`uv run --with pillow --with numpy`): V5 2-Bone IK generator (`build_mannequin_library.py`), per-slot lossless `2×4` / `1×4` extractor (`extract_nb3_strip.py`), ground-safe stabilizer & gait physics QC (`stabilize_strip.py`), and one-click auto-mirroring sheet assembler (`assemble_sheet.py`) | **MIT** |
 | **📖 `SKILL.md` & `references/`** | **Full Agent Runbook** (4-question onboarding, Pilot Gate anti-waste brake, Mode A Auto + Mode B Zero-API Web Relay), battle-tested NB3 prompt cookbook (`prompt-templates.md`), and Godot 4 / Unity / Phaser 3 / RPG Maker import cheat sheet (`engine-import-guide.md`) | **MIT** |
@@ -22,7 +22,7 @@ Everything below is **100% clean-room original**, bundled right inside this ~11 
 
 ## 🦴 1. CC0 Original 8-Direction Isometric 2-Bone IK Mannequins (Walk + Run + Idle)
 
-All 8 isometric directions (`S, SE, E, NE, N, NW, W, SW`) built with an analytic **V4 2-Bone IK gait engine** (Richard Williams Contact / Down / Passing / Up curves, heel-strike/toe-off, relaxed pendulum arms, 4-tone left/right limb coding so Nano Banana 3 never confuses left vs. right limbs).  
+All 8 isometric directions (`S, SE, E, NE, N, NW, W, SW`) built with an analytic **V5.2 2-Bone IK gait engine** (Richard Williams Contact / Down / Passing / Up curves, heel-strike/toe-off, gentle 2px bob, relaxed curved-elbow arm swing with a continuous far-side arm, 4-tone left/right limb coding so Nano Banana 3 never confuses left vs. right limbs).  
 **Only 5 canonical directions (Gold) need NB3 generation — the 3 mirrored directions (Mint) are generated automatically by `assemble_sheet.py`, saving 37.5% generation cost!**
 
 ![Isometric 8-Direction CC0 Mannequin Walk and Run Compass](./samples/gifs/demo_iso8_compass_walk.gif)
@@ -177,7 +177,7 @@ nb3-pixel-character-craft/
 │   ├── STARTER_CATALOG.json       # Machine-readable catalog + copyable restyle prompts
 │   ├── showcase_style_starters_4x3.png
 │   └── {chibi_32,cozy_48,studio_64,heroic_128}/
-├── mannequins/                    # 🦴 100% Clean-Room CC0 V4 2-Bone IK Mannequins (1,152 frames)
+├── mannequins/                    # 🦴 100% Clean-Room CC0 V5.2 2-Bone IK Mannequins (1,152 frames)
 │   ├── MANNEQUIN_CATALOG.json
 │   ├── {chibi_32,cozy_48,studio_64,heroic_128}/{iso8,topdown4}/
 │   └── actions/                   # 14 CC0 universal everyday NPC action skeletons & cards
@@ -185,7 +185,7 @@ nb3-pixel-character-craft/
 │   ├── prompt-templates.md        # Restyle, h0/h1 stamping, action & troubleshooting prompts
 │   └── engine-import-guide.md     # Godot 4 / Unity / Phaser 3 / RPG Maker pivot & FPS guide
 ├── tools/
-│   ├── build_mannequin_library.py # Procedural V4 2-Bone IK CC0 mannequin generator
+│   ├── build_mannequin_library.py # Procedural V5.2 2-Bone IK CC0 mannequin generator
 │   ├── extract_nb3_strip.py       # Lossless virtual-grid extractor + head-core anti-wobble
 │   └── assemble_sheet.py          # One-click sheet stitcher, auto-mirror & QC auditor
 ├── samples/                       # Verified showcase posters, 5 animated GIFs & playable strips
