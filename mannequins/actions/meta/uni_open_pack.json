@@ -1,0 +1,957 @@
+{
+  "id": "uni_open_pack",
+  "label": "打开背包",
+  "enLabel": "Open Backpack",
+  "cat": "held",
+  "category": "held",
+  "heightMode": "stand",
+  "dirs": 4,
+  "propScope": "none",
+  "frames": 8,
+  "fps": 6,
+  "playback": "hold",
+  "layout": "4x2",
+  "pivot": [
+    32,
+    50
+  ],
+  "events": [
+    {
+      "frame": 4,
+      "name": "bring_forward"
+    },
+    {
+      "frame": 7,
+      "name": "open"
+    }
+  ],
+  "skeleton": "mannequins/actions/uni_open_pack_skeleton.png",
+  "ref2CardSE": "mannequins/actions/cards/ref2_uni_open_pack.png",
+  "ref2CardNE": "mannequins/actions/cards/ref2_uni_open_pack_NE.png",
+  "meta": "mannequins/actions/meta/uni_open_pack.json",
+  "composite": "mannequins/actions/composites/uni_open_pack.png",
+  "attachments": [
+    {
+      "kind": "pack",
+      "label": "背包",
+      "hand": "both",
+      "back": "mannequins/actions/layers/uni_open_pack_back.png",
+      "sheet": "mannequins/actions/layers/uni_open_pack_front.png",
+      "effect": "mannequins/actions/layers/uni_open_pack_fx.png"
+    }
+  ],
+  "tracks": {
+    "SE": [
+      {
+        "right": [
+          28,
+          37
+        ],
+        "left": [
+          38,
+          33
+        ],
+        "ankles": [
+          [
+            28,
+            48
+          ],
+          [
+            35,
+            47
+          ]
+        ],
+        "head": [
+          32,
+          16
+        ],
+        "propPoint": [
+          25,
+          26
+        ]
+      },
+      {
+        "right": [
+          23,
+          27
+        ],
+        "left": [
+          39,
+          31
+        ],
+        "ankles": [
+          [
+            28,
+            48
+          ],
+          [
+            35,
+            47
+          ]
+        ],
+        "head": [
+          33,
+          17
+        ],
+        "propPoint": [
+          22,
+          28
+        ]
+      },
+      {
+        "right": [
+          23,
+          33
+        ],
+        "left": [
+          41,
+          31
+        ],
+        "ankles": [
+          [
+            28,
+            48
+          ],
+          [
+            35,
+            47
+          ]
+        ],
+        "head": [
+          35,
+          19
+        ],
+        "propPoint": [
+          22,
+          35
+        ]
+      },
+      {
+        "right": [
+          32,
+          36
+        ],
+        "left": [
+          40,
+          34
+        ],
+        "ankles": [
+          [
+            28,
+            48
+          ],
+          [
+            35,
+            47
+          ]
+        ],
+        "head": [
+          35,
+          20
+        ],
+        "propPoint": [
+          36,
+          38
+        ]
+      },
+      {
+        "right": [
+          35,
+          36
+        ],
+        "left": [
+          42,
+          33
+        ],
+        "ankles": [
+          [
+            28,
+            48
+          ],
+          [
+            35,
+            47
+          ]
+        ],
+        "head": [
+          36,
+          20
+        ],
+        "propPoint": [
+          40,
+          37
+        ]
+      },
+      {
+        "right": [
+          35,
+          33
+        ],
+        "left": [
+          42,
+          32
+        ],
+        "ankles": [
+          [
+            28,
+            48
+          ],
+          [
+            35,
+            47
+          ]
+        ],
+        "head": [
+          36,
+          20
+        ],
+        "propPoint": [
+          40,
+          37
+        ]
+      },
+      {
+        "right": [
+          35,
+          30
+        ],
+        "left": [
+          42,
+          32
+        ],
+        "ankles": [
+          [
+            28,
+            48
+          ],
+          [
+            35,
+            47
+          ]
+        ],
+        "head": [
+          35,
+          20
+        ],
+        "propPoint": [
+          40,
+          37
+        ]
+      },
+      {
+        "right": [
+          36,
+          35
+        ],
+        "left": [
+          42,
+          33
+        ],
+        "ankles": [
+          [
+            28,
+            48
+          ],
+          [
+            35,
+            47
+          ]
+        ],
+        "head": [
+          37,
+          21
+        ],
+        "propPoint": [
+          40,
+          37
+        ]
+      }
+    ],
+    "SW": [
+      {
+        "right": [
+          35,
+          37
+        ],
+        "left": [
+          25,
+          33
+        ],
+        "ankles": [
+          [
+            35,
+            48
+          ],
+          [
+            28,
+            47
+          ]
+        ],
+        "head": [
+          31,
+          16
+        ],
+        "propPoint": [
+          38,
+          26
+        ]
+      },
+      {
+        "right": [
+          40,
+          27
+        ],
+        "left": [
+          24,
+          31
+        ],
+        "ankles": [
+          [
+            35,
+            48
+          ],
+          [
+            28,
+            47
+          ]
+        ],
+        "head": [
+          30,
+          17
+        ],
+        "propPoint": [
+          41,
+          28
+        ]
+      },
+      {
+        "right": [
+          40,
+          33
+        ],
+        "left": [
+          22,
+          31
+        ],
+        "ankles": [
+          [
+            35,
+            48
+          ],
+          [
+            28,
+            47
+          ]
+        ],
+        "head": [
+          28,
+          19
+        ],
+        "propPoint": [
+          41,
+          35
+        ]
+      },
+      {
+        "right": [
+          31,
+          36
+        ],
+        "left": [
+          23,
+          34
+        ],
+        "ankles": [
+          [
+            35,
+            48
+          ],
+          [
+            28,
+            47
+          ]
+        ],
+        "head": [
+          28,
+          20
+        ],
+        "propPoint": [
+          27,
+          38
+        ]
+      },
+      {
+        "right": [
+          28,
+          36
+        ],
+        "left": [
+          21,
+          33
+        ],
+        "ankles": [
+          [
+            35,
+            48
+          ],
+          [
+            28,
+            47
+          ]
+        ],
+        "head": [
+          27,
+          20
+        ],
+        "propPoint": [
+          23,
+          37
+        ]
+      },
+      {
+        "right": [
+          28,
+          33
+        ],
+        "left": [
+          21,
+          32
+        ],
+        "ankles": [
+          [
+            35,
+            48
+          ],
+          [
+            28,
+            47
+          ]
+        ],
+        "head": [
+          27,
+          20
+        ],
+        "propPoint": [
+          23,
+          37
+        ]
+      },
+      {
+        "right": [
+          28,
+          30
+        ],
+        "left": [
+          21,
+          32
+        ],
+        "ankles": [
+          [
+            35,
+            48
+          ],
+          [
+            28,
+            47
+          ]
+        ],
+        "head": [
+          28,
+          20
+        ],
+        "propPoint": [
+          23,
+          37
+        ]
+      },
+      {
+        "right": [
+          27,
+          35
+        ],
+        "left": [
+          21,
+          33
+        ],
+        "ankles": [
+          [
+            35,
+            48
+          ],
+          [
+            28,
+            47
+          ]
+        ],
+        "head": [
+          26,
+          21
+        ],
+        "propPoint": [
+          23,
+          37
+        ]
+      }
+    ],
+    "NE": [
+      {
+        "right": [
+          38,
+          36
+        ],
+        "left": [
+          28,
+          31
+        ],
+        "ankles": [
+          [
+            33,
+            49
+          ],
+          [
+            30,
+            46
+          ]
+        ],
+        "head": [
+          32,
+          16
+        ],
+        "propPoint": [
+          26,
+          27
+        ]
+      },
+      {
+        "right": [
+          34,
+          29
+        ],
+        "left": [
+          32,
+          27
+        ],
+        "ankles": [
+          [
+            33,
+            49
+          ],
+          [
+            30,
+            46
+          ]
+        ],
+        "head": [
+          33,
+          16
+        ],
+        "propPoint": [
+          28,
+          28
+        ]
+      },
+      {
+        "right": [
+          38,
+          34
+        ],
+        "left": [
+          35,
+          25
+        ],
+        "ankles": [
+          [
+            33,
+            49
+          ],
+          [
+            30,
+            46
+          ]
+        ],
+        "head": [
+          35,
+          16
+        ],
+        "propPoint": [
+          36,
+          35
+        ]
+      },
+      {
+        "right": [
+          42,
+          31
+        ],
+        "left": [
+          36,
+          28
+        ],
+        "ankles": [
+          [
+            33,
+            49
+          ],
+          [
+            30,
+            46
+          ]
+        ],
+        "head": [
+          35,
+          16
+        ],
+        "propPoint": [
+          40,
+          33
+        ]
+      },
+      {
+        "right": [
+          42,
+          29
+        ],
+        "left": [
+          35,
+          26
+        ],
+        "ankles": [
+          [
+            33,
+            49
+          ],
+          [
+            30,
+            46
+          ]
+        ],
+        "head": [
+          36,
+          16
+        ],
+        "propPoint": [
+          41,
+          32
+        ]
+      },
+      {
+        "right": [
+          42,
+          27
+        ],
+        "left": [
+          35,
+          26
+        ],
+        "ankles": [
+          [
+            33,
+            49
+          ],
+          [
+            30,
+            46
+          ]
+        ],
+        "head": [
+          36,
+          16
+        ],
+        "propPoint": [
+          41,
+          32
+        ]
+      },
+      {
+        "right": [
+          42,
+          24
+        ],
+        "left": [
+          35,
+          26
+        ],
+        "ankles": [
+          [
+            33,
+            49
+          ],
+          [
+            30,
+            46
+          ]
+        ],
+        "head": [
+          35,
+          16
+        ],
+        "propPoint": [
+          41,
+          32
+        ]
+      },
+      {
+        "right": [
+          43,
+          28
+        ],
+        "left": [
+          35,
+          26
+        ],
+        "ankles": [
+          [
+            33,
+            49
+          ],
+          [
+            30,
+            46
+          ]
+        ],
+        "head": [
+          37,
+          16
+        ],
+        "propPoint": [
+          41,
+          32
+        ]
+      }
+    ],
+    "NW": [
+      {
+        "right": [
+          25,
+          36
+        ],
+        "left": [
+          35,
+          31
+        ],
+        "ankles": [
+          [
+            30,
+            49
+          ],
+          [
+            33,
+            46
+          ]
+        ],
+        "head": [
+          31,
+          16
+        ],
+        "propPoint": [
+          37,
+          27
+        ]
+      },
+      {
+        "right": [
+          29,
+          29
+        ],
+        "left": [
+          31,
+          27
+        ],
+        "ankles": [
+          [
+            30,
+            49
+          ],
+          [
+            33,
+            46
+          ]
+        ],
+        "head": [
+          30,
+          16
+        ],
+        "propPoint": [
+          35,
+          28
+        ]
+      },
+      {
+        "right": [
+          25,
+          34
+        ],
+        "left": [
+          28,
+          25
+        ],
+        "ankles": [
+          [
+            30,
+            49
+          ],
+          [
+            33,
+            46
+          ]
+        ],
+        "head": [
+          28,
+          16
+        ],
+        "propPoint": [
+          27,
+          35
+        ]
+      },
+      {
+        "right": [
+          21,
+          31
+        ],
+        "left": [
+          27,
+          28
+        ],
+        "ankles": [
+          [
+            30,
+            49
+          ],
+          [
+            33,
+            46
+          ]
+        ],
+        "head": [
+          28,
+          16
+        ],
+        "propPoint": [
+          23,
+          33
+        ]
+      },
+      {
+        "right": [
+          21,
+          29
+        ],
+        "left": [
+          28,
+          26
+        ],
+        "ankles": [
+          [
+            30,
+            49
+          ],
+          [
+            33,
+            46
+          ]
+        ],
+        "head": [
+          27,
+          16
+        ],
+        "propPoint": [
+          22,
+          32
+        ]
+      },
+      {
+        "right": [
+          21,
+          27
+        ],
+        "left": [
+          28,
+          26
+        ],
+        "ankles": [
+          [
+            30,
+            49
+          ],
+          [
+            33,
+            46
+          ]
+        ],
+        "head": [
+          27,
+          16
+        ],
+        "propPoint": [
+          22,
+          32
+        ]
+      },
+      {
+        "right": [
+          21,
+          24
+        ],
+        "left": [
+          28,
+          26
+        ],
+        "ankles": [
+          [
+            30,
+            49
+          ],
+          [
+            33,
+            46
+          ]
+        ],
+        "head": [
+          28,
+          16
+        ],
+        "propPoint": [
+          22,
+          32
+        ]
+      },
+      {
+        "right": [
+          20,
+          28
+        ],
+        "left": [
+          28,
+          26
+        ],
+        "ankles": [
+          [
+            30,
+            49
+          ],
+          [
+            33,
+            46
+          ]
+        ],
+        "head": [
+          26,
+          16
+        ],
+        "propPoint": [
+          22,
+          32
+        ]
+      }
+    ]
+  },
+  "cell": 64,
+  "rowOrder": [
+    "SE",
+    "SW",
+    "NE",
+    "NW"
+  ],
+  "frameBase": 1
+}

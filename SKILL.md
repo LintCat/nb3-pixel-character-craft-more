@@ -23,7 +23,7 @@ description: >-
 - **3 camera perspectives**: `iso8` (2:1 Isometric 8-dir) · `topdown4` (3/4 Top-Down 4-dir) · **`side2` (2D Side-Scroller 2-dir R/L)**.
 - **5 iconic body archetypes**: `chibi_32` · `cozy_48` · `studio_64` *(Flagship)* · `heroic_128` · **`side_chibi_64` *(V2 2D Side-Scroller)***.
 - **12 bundled Style Starters** (`4 archetypes × 3 styles`: Japanese Urban, Eastern Xianxia, Western Fantasy) + **2 bonus Xianxia `studio_64` starters** in [STARTER_CATALOG.json](./starters/STARTER_CATALOG.json).
-- **39 action templates** (`studio_64`): 15 legacy and [24 four-direction actions](./ACTION_CHECKLIST.md) in [ACTIONS_CATALOG.json](./mannequins/actions/ACTIONS_CATALOG.json).
+- **46 action templates** (`studio_64`): 15 legacy, [24 four-direction actions](./ACTION_CHECKLIST.md) and [7 layered held actions](./HELD_ACTIONS.md) in [ACTIONS_CATALOG.json](./mannequins/actions/ACTIONS_CATALOG.json).
 
 ---
 
@@ -139,9 +139,11 @@ uv run --with pillow --with numpy python3 <SKILL_DIR>/tools/assemble_sheet.py \
 
 ---
 
-## 4. Character actions (`studio_64` · 39 Templates)
+## 4. Character actions (`studio_64` · 46 Templates)
 
-Look up the ID in the action catalogue first. For the 24 multi-row entries with `layout`, follow [Template D+](./references/prompt-templates.md) instead of the legacy instructions below:
+Look up the ID in the action catalogue first. For the 31 multi-row entries with `layout`, follow [Template D+](./references/prompt-templates.md) instead of the legacy instructions below:
+
+- For `held`, `composite` is the ready-made preview sheet. For restyling use the bare character cards, then stack `attachments[0].back`, the character, `attachments[0].sheet`, and optionally `attachments[0].effect`. Do not bake props into the replacement body. `uni_star_arc` and `uni_star_sweep` are separate clips.
 
 - `frames` is per action (4/6/8/12), `layout` is columns × rows. Card aspect ratios are 1:1, 4:3, 16:9 and 4:3 respectively. Each actor requires two canonical cards, SE and NE. Pilot the first direction before generating more. Use the matching role's `ref2CardSE` / `ref2CardNE`; partner B faces the opposite way from A.
 - Extract with `--archetype studio_64 --action-id ID --role A` and assemble with the same flags plus `--perspective action4 --emit-meta`. Use distinct prefixes and `--role B` for the other actor. Do not stabilize, lock heads or re-center. Follow the metadata for playback and events; character-only cards exclude separate props and partners.

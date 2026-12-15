@@ -11,11 +11,12 @@ from PIL import Image, ImageOps
 from action_poses import CLIPS
 from action_rig import PIVOT, prop_frame, render
 from action_schema import CATALOG, CELL, action_layout
+from held_layers import LABELS, draw_layers
 
 ROOT = CATALOG.parents[2]
 BASE = 'mannequins/actions'
 ROWS = ('SE', 'SW', 'NE', 'NW')
-CATEGORIES = ('combat', 'hit', 'move', 'life', 'social', 'mood')
+CATEGORIES = ('combat', 'hit', 'move', 'life', 'social', 'mood', 'held')
 
 
 def resources(name):
@@ -36,7 +37,14 @@ def describe(name, clip):
                  playback=clip.playback, layout=f'{cols}x{rows}', pivot=list(PIVOT),
                  events=[dict(frame=f,name=e) for f,e in clip.events], **resources(name),
                  meta=f'{BASE}/meta/{name}.json')
-    if clip.prop:
+    if clip.category == 'held':
+        entry['fps'] = 6 if clip.prop in ('pack','map') else 10
+        entry['composite'] = f'{BASE}/composites/{name}.png'
+        prefix = f'{BASE}/layers/{name}'
+        entry['attachments'] = [dict(kind=clip.prop, label=LABELS[clip.prop],
+            hand='right' if clip.prop in ('aura','sweep','sickle') else 'both',
+            back=prefix+'_back.png', sheet=prefix+'_front.png', effect=prefix+'_fx.png')]
+    elif clip.prop:
         entry['attachments'] = [dict(kind=clip.prop, hand='right', sheet=f'{BASE}/layers/{name}_{clip.prop}.png')]
     if clip.partner:
         if len(clip.partner) != n:
@@ -59,7 +67,12 @@ def build_role(entry, poses, assets, out, partner=False):
     sheet = Image.new('RGBA', (CELL*n, CELL*4))
     tracks = {v:[] for v in ROWS}
     layer = None
-    if 'attachments' in entry and not partner:
+    held = entry['category']=='held'
+    if held:
+        prop = entry['attachments'][0]
+        layers = {k:Image.new('RGBA',sheet.size) for k in ('back','sheet','effect')}
+        out.update({prop[k]:v for k,v in layers.items()})
+    elif 'attachments' in entry and not partner:
         prop = entry['attachments'][0]
         layer = Image.new('RGBA', sheet.size)
         out[prop['sheet']] = layer
@@ -73,11 +86,27 @@ def build_role(entry, poses, assets, out, partner=False):
                 # never disappears behind the other in the front projection.
                 if entry['id']=='uni_hug' and view=='SE':
                     pose = replace(pose, cheek=-pose.cheek)
+                if held and view=='NE' and prop['kind']=='map':
+                    # Hold the scroll to the visible side rather than directly
+                    # behind the head in the two rear projections.
+                    r,l=pose.right,pose.left
+                    pose=replace(pose, twist=24, cheek=1,
+                                 right=(r[0]+3,r[1]-1,r[2]+3),
+                                 left=(l[0]-4,l[1]-1,l[2]+2))
+                if held and view=='NE' and prop['kind'] in ('hoe','axe'):
+                    r,l=pose.right,pose.left
+                    pose=replace(pose, right=(r[0]+1,r[1],r[2]),
+                                 left=(l[0]-3,l[1],l[2]+1), twist=pose.twist-6)
                 image, track = render(pose,view,partner)
                 if entry['id']=='uni_sit':
                     # Static seat plane under the final pelvis, never follows the actor.
                     track['seat'] = [27,41] if view=='SE' else [27,45]
-                if layer is not None:
+                if held:
+                    tiles = draw_layers(prop['kind'],i,view,track,image)
+                    for key,tile in tiles.items():
+                        layers[key].paste(tile,(i*CELL,row*CELL))
+                        layers[key].paste(ImageOps.mirror(tile),(i*CELL,(row+1)*CELL))
+                elif layer is not None:
                     item = prop_frame(prop['kind'],pose.prop,track[prop['hand']],view)
                     layer.paste(item, (i*CELL,row*CELL))
                     layer.paste(ImageOps.mirror(item), (i*CELL,(row+1)*CELL))
@@ -89,6 +118,11 @@ def build_role(entry, poses, assets, out, partner=False):
             sheet.paste(ImageOps.mirror(image), (i*CELL,(row+1)*CELL))
             card.paste(image, (i%cols*CELL, i//cols*row_h + (row_h-CELL)//2), image)
         out[assets['ref2Card'+view]] = card.resize((gw*scale,gh*scale),Image.Resampling.NEAREST)
+    if held:
+        composite = layers['back'].copy()
+        for im in (sheet, layers['sheet'], layers['effect']):
+            composite.alpha_composite(im)
+        out[entry['composite']] = composite
     return tracks
 
 
@@ -127,11 +161,13 @@ def encoded(data):
 
 def paths(action):
     for obj in (action, action.get('partner',{})):
-        for key in ('skeleton','ref2CardSE','ref2CardNE','meta'):
+        for key in ('skeleton','ref2CardSE','ref2CardNE','meta','composite'):
             if key in obj:
                 yield obj[key]
     for item in action.get('attachments',[]):
-        yield item['sheet']
+        for key in ('back','sheet','effect'):
+            if key in item:
+                yield item[key]
 
 
 def update(catalog, name, write):

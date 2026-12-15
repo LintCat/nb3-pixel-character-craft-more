@@ -382,7 +382,7 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
         report.update(actionId=action_id, role=role, frames=n_frames, fps=fps, recommendedFps=fps,
                       frameDurationMs=1000 / fps, events=action["events"], pivot=action["pivot"],
                       playback=action["playback"], layout=action.get("layout", "action"))
-        for key in ("category", "partner", "attachments", "meta"):
+        for key in ("category", "partner", "attachments", "meta", "composite"):
             if key in action:
                 report[key] = action[key]
 

@@ -1,10 +1,12 @@
 # 四向动作模板扩充清单
 
+**第二批：[7 套分层持物动作](./HELD_ACTIONS.md)**，含竖劈、横扫、锄头翻土、镰刀收割、斧头砍树、打开背包和展开地图。当前合计 46 套，以下保留第一批的记录。
+
 基线：上游 14 套及工作区拾取 1 套，保留原图和命令。新增 24 套主角色（720 帧），双人搭档和道具另计。单格 64×64，行序东南、西南、东北、西北，帧号从 1 起。生成／测试／目检分开记录；仅三项都通过才算完成。
 
 **四向动图**　[战斗](./samples/action_reviews/combat.gif) · [受击](./samples/action_reviews/hit.gif) · [移动](./samples/action_reviews/move.gif) · [生活](./samples/action_reviews/life.gif) · [互动](./samples/action_reviews/social.gif) · [情绪](./samples/action_reviews/mood.gif)
 
-点击动作名查看主角白模，点击 ID 查看帧事件与挂点。[完整动作目录](./mannequins/actions/ACTIONS_CATALOG.json) 包含 15 套原有模板和 24 套新增模板的参考卡路径。
+点击动作名查看主角白模，点击 ID 查看帧事件与挂点。[完整动作目录](./mannequins/actions/ACTIONS_CATALOG.json) 包含全部 46 套动作的参考卡路径。
 
 | 类别 | 动作与白模 | ID | 帧数 × 方向 | FPS | 播放 | 关键帧 | 配套 | 生成 | 测试 | 目检 |
 |---|---|---|---|---|---|---|---|---|---|---|

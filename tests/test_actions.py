@@ -228,7 +228,7 @@ class ExtendedActionTests(PixelCase):
 
     def test_round_trips(self):
         actions = self.catalog()
-        for name in EXPECTED:
+        for name in [*EXPECTED, *(k for k,a in actions.items() if a.get('category')=='held')]:
             for role in (("A", "B") if name in PAIRS else ("A",)):
                 with self.subTest(action=name, role=role):
                     self.check_round_trip(actions[name], role)
@@ -363,6 +363,62 @@ class ExtendedActionTests(PixelCase):
                     x, y = map(round, pose["right"])
                     layer = cell(sheet, row, i).getchannel("A")
                     self.assertIsNotNone(layer.crop((x - 2, y - 2, x + 3, y + 3)).getbbox(), (view, i + 1))
+
+
+class HeldActionTests(PixelCase):
+    def test_held_layers(self):
+        actions = self.catalog()
+        expected = {'uni_star_arc':'aura', 'uni_star_sweep':'sweep', 'uni_hoe':'hoe', 'uni_harvest':'sickle',
+                    'uni_chop_tree':'axe', 'uni_open_pack':'pack', 'uni_open_map':'map'}
+        for name,kind in expected.items():
+            with self.subTest(action=name):
+                action = actions[name]
+                self.assertEqual(action['category'], 'held')
+                self.assertEqual((action['frames'], action['dirs'], action['layout']), (8, 4, '4x2'))
+                opened = kind in ('pack','map')
+                self.assertEqual((action['fps'],action['playback']), (6,'hold') if opened else (10,'once'))
+                prop, = action['attachments']
+                self.assertEqual(prop['kind'],kind)
+                metadata = read_json(ROOT/action['meta'])
+                self.assertEqual(metadata['attachments'],action['attachments'])
+                self.assertEqual(metadata['composite'],action['composite'])
+                paths = (prop['back'],action['skeleton'],prop['sheet'],prop['effect'],action['composite'])
+                self.assertEqual(len(set(paths)),5)
+                images=[]
+                for path in paths:
+                    with Image.open(ROOT/path) as image:
+                        self.assertEqual(image.mode,'RGBA')
+                        self.assertEqual(image.size,(512,256))
+                        self.assertIsNotNone(image.getbbox())
+                        self.assert_mirrors(image, [(0,1),(2,3)])
+                        images.append(image.copy())
+                back,body,front,effect,composite = images
+                if kind=='sweep':
+                    with Image.open(ROOT/actions['uni_star_arc']['skeleton']) as original:
+                        self.assertNotEqual(body.tobytes(), original.tobytes())
+                    for row in range(4):
+                        x0,y0,x1,y1 = cell(effect,row,4).getbbox()
+                        self.assertGreaterEqual(x1-x0,50)
+                        self.assertGreater(x1-x0,3*(y1-y0))
+                        if row>=2:
+                            overlap=ImageChops.multiply(cell(body,row,4).getchannel('A'),cell(effect,row,4).getchannel('A'))
+                            self.assertIsNone(overlap.getbbox())
+                        self.assert_same_pixels(cell(composite,row,0),cell(composite,row,7),'idle return')
+                for layer in (body,front,effect):
+                    back.alpha_composite(layer)
+                self.assert_same_pixels(back,composite,name)
+                for row,view in enumerate(VIEWS):
+                    for i,t in enumerate(metadata['tracks'][view]):
+                        x,y = t['propPoint']
+                        if row%2:
+                            u,v = metadata['tracks'][VIEWS[row-1]][i]['propPoint']
+                            self.assertEqual((x,y),(63-u,v))
+                        tile = cell(composite,row,i)
+                        x0,y0,x1,y1 = tile.getbbox()
+                        self.assertTrue(0 < x0 < x1 < 64 and 0 < y0 < y1 < 64,(name,view,i))
+                        self.assertNotEqual(tile.tobytes(),cell(body,row,i).tobytes())
+                    if opened:
+                        self.assertNotEqual(cell(composite,row,7).tobytes(),cell(composite,row,0).tobytes())
 
 
 class InvalidActionTests(PixelCase):

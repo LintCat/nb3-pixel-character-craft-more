@@ -26,6 +26,8 @@ def load(name):
 
 def sprite(action, row, f):
     rect = (64*f,64*row,64*f+64,64*row+64)
+    if action.get('composite'):
+        return load(action['composite']).crop(rect)
     tile = load(action['skeleton']).crop(rect)
     for prop in action.get('attachments',[]):
         tile.alpha_composite(load(prop['sheet']).crop(rect))

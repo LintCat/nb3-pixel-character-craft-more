@@ -193,6 +193,8 @@
     #act-directions, .act-transport { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
     #act-directions button, .act-transport button { padding-inline: 1px; }
     #act-filters button:disabled { opacity: 0.5; cursor: default; }
+    #act-layers > * { min-width: 0; max-width: 100%; padding-inline: 7px; }
+    #act-composite { display: inline-flex; align-items: center; min-height: 40px; font-size: 12px; margin-left: auto; }
     .act-scroll-note { display: none; }
     #view-actions button { min-height: 35px; touch-action: manipulation; }
     #act-scrub { width: 100%; margin: 0; accent-color: var(--gold); cursor: pointer; min-height: 24px; }
@@ -208,7 +210,7 @@
       .act-player { padding: 10px; gap: 7px; }
       .act-scroll-note { display: inline; color: var(--gold); }
       #view-actions button { min-height: 40px; }
-      #act-filters { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; width: 100%; }
+      #act-filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; width: 100%; }
       #act-filters button { padding: 2px; }
       #view-actions .toolbar-row { padding: 6px; gap: 5px; }
     }
@@ -584,6 +586,11 @@
           <div id="act-roles" class="group hidden" role="group" aria-label="双人预览">
             <button data-actrole="pair">双人合拍</button><button data-actrole="A">仅角色 A</button><button data-actrole="B">仅角色 B</button>
           </div>
+          <div id="act-layers" class="group hidden" role="group" aria-label="持物图层">
+            <button id="act-props" class="hidden">道具</button>
+            <button id="act-effects" class="hidden">特效</button>
+            <a id="act-composite" class="hidden" target="_blank" rel="noopener" title="查看包含道具与特效的完整透明合成表">合成表 PNG ↗</a>
+          </div>
           <div id="act-status"><span id="act-frame"></span><span id="act-phase"></span></div>
           <input id="act-scrub" aria-label="定位帧" type="range" min="1" max="4" value="1" step="1" />
           <div class="act-transport">
@@ -593,7 +600,6 @@
           <div class="group">
             <button id="act-repeat" aria-pressed="false">反复试看</button>
             <button id="act-speed">速度 1×</button>
-            <button id="act-props" class="hidden">道具</button>
           </div>
           <div id="act-events" class="group" role="group" aria-label="跳至关键帧"></div>
           <details>
@@ -932,7 +938,7 @@
       }
     }
 
-    const ACT_GROUPS = { all: '全部', combat: '战斗', hit: '受击', move: '移动', life: '生活', social: '互动', mood: '情绪', legacy: '原有' };
+    const ACT_GROUPS = { all: '全部', held: '持物', combat: '战斗', hit: '受击', move: '移动', life: '生活', social: '互动', mood: '情绪', legacy: '原有' };
     const ACT_DIRS = ['SE', 'SW', 'NE', 'NW'];
     const ACT_MODES = { once: '单次回首帧', loop: '循环', hold: '末帧定格' };
     const actView = { tiles: [], current: null, dir: 0, paused: false, repeat: false, speed: 1 };
@@ -968,7 +974,7 @@
           button.innerHTML = '<span class="act-canvas-box"><canvas></canvas></span><span class="act-title"></span><span class="act-sub"></span>';
           button.querySelector('.act-title').textContent = act.label;
           button.querySelector('.act-sub').textContent = `${label} · ${act.dirs} 向 · ${act.frames} 帧 · ${act.fps} FPS`;
-          const tile = { act, button, ctx: button.querySelector('canvas').getContext('2d'), role: 'pair', props: true };
+          const tile = { act, button, ctx: button.querySelector('canvas').getContext('2d'), role: 'pair', props: true, effects: true };
           button.addEventListener('click', () => selectAction(tile));
           actGridEl.appendChild(button);
           actView.tiles.push(tile);
@@ -1016,18 +1022,26 @@
     function syncActionPanel() {
       const tile = actView.current;
       if (!tile) return;
-      const { act, role, props } = tile;
+      const { act, role, props, effects } = tile;
       const row = actView.dir % act.dirs;
       const source = row >= 2 ? 'NE' : 'SE';
       const actor = role === 'B' ? act.partner : act;
       const card = actor[`ref2Card${source}`];
-      const propNames = act.attachments.map(a => ({ rod: '鱼竿', can: '喷壶' }[a.kind] || a.kind)).join('、');
+      const propNames = act.attachments.map(a => a.label || { rod: '鱼竿', can: '喷壶' }[a.kind] || a.kind).join('、');
       document.querySelectorAll('[data-actdir]').forEach(b => pressActionButton(b, +b.dataset.actdir === actView.dir));
       document.querySelectorAll('[data-actrole]').forEach(b => pressActionButton(b, b.dataset.actrole === role));
       actEl('roles').classList.toggle('hidden', !act.partner);
-      actEl('props').classList.toggle('hidden', !propNames || role === 'B');
+      actEl('layers').classList.toggle('hidden', role === 'B' || (!propNames && !act.composite));
+      actEl('props').classList.toggle('hidden', !propNames);
       actEl('props').textContent = `${propNames}：${props ? '开' : '关'}`;
       pressActionButton(actEl('props'), props);
+      actEl('effects').classList.toggle('hidden', !act.attachments.some(a => a.effect));
+      actEl('effects').textContent = `特效：${effects ? '开' : '关'}`;
+      pressActionButton(actEl('effects'), effects);
+      const composite = actEl('composite');
+      composite.classList.toggle('hidden', !act.composite);
+      if (act.composite) composite.href = `../${act.composite}`;
+      else composite.removeAttribute('href');
       actEl('panel-title').textContent = act.label;
       actEl('spec').textContent = `${act.fps} FPS · ${ACT_MODES[act.playback]}`;
       const roleInfo = act.partner ? ` · ${role === 'pair' ? 'A+B' : role}` : '';
@@ -1087,7 +1101,7 @@
     }
 
     function paintAction(tile) {
-      const { ctx, act, role, props, frame } = tile;
+      const { ctx, act, role, props, effects, frame } = tile;
       const row = actView.dir % act.dirs;
       const dir = ACT_DIRS[row];
       const pair = act.partner && role === 'pair';
@@ -1098,8 +1112,14 @@
       const w = 64 + x + Math.max(0, ...xs), h = 64 + y + Math.max(0, ...ys);
       const layers = [];
       if (role !== 'B') {
+        // The front PNG already has grip cutouts; keep all layers registered to A.
+        const addLayers = key => {
+          for (const item of act.attachments) if (item[key]) layers.push([item[key], x, y]);
+        };
+        if (props) addLayers('back');
         layers.push([act.skeleton, x, y]);
-        if (props) act.attachments.forEach(a => layers.push([a.sheet, x, y]));
+        if (props) addLayers('sheet');
+        if (effects) addLayers('effect');
       }
       if (pair || role === 'B') {
         const [dx, dy] = offsets[frame] || [0, 0];
@@ -1699,10 +1719,12 @@
         syncActionPanel();
       });
     });
-    actEl('props').addEventListener('click', () => {
-      actView.current.props = !actView.current.props;
-      syncActionPanel();
-    });
+    for (const layer of ['props', 'effects']) {
+      actEl(layer).addEventListener('click', () => {
+        actView.current[layer] = !actView.current[layer];
+        syncActionPanel();
+      });
+    }
     actEl('prev').addEventListener('click', () => seekAction(actView.current.frame - 1));
     actEl('next').addEventListener('click', () => seekAction(actView.current.frame + 1));
     actEl('scrub').addEventListener('input', e => seekAction(+e.target.value - 1));

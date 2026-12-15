@@ -1233,6 +1233,299 @@
       "ref2CardSE": "mannequins/actions/cards/ref2_uni_laugh.png",
       "ref2CardNE": "mannequins/actions/cards/ref2_uni_laugh_NE.png",
       "meta": "mannequins/actions/meta/uni_laugh.json"
+    },
+    {
+      "id": "uni_star_arc",
+      "label": "挥剑攻击·星弧",
+      "enLabel": "Star Arc",
+      "cat": "held",
+      "category": "held",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 10,
+      "playback": "once",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "flare"
+        },
+        {
+          "frame": 5,
+          "name": "spark"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_star_arc_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_star_arc.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_star_arc_NE.png",
+      "meta": "mannequins/actions/meta/uni_star_arc.json",
+      "composite": "mannequins/actions/composites/uni_star_arc.png",
+      "attachments": [
+        {
+          "kind": "aura",
+          "label": "星光刃",
+          "hand": "right",
+          "back": "mannequins/actions/layers/uni_star_arc_back.png",
+          "sheet": "mannequins/actions/layers/uni_star_arc_front.png",
+          "effect": "mannequins/actions/layers/uni_star_arc_fx.png"
+        }
+      ]
+    },
+    {
+      "id": "uni_hoe",
+      "label": "锄头翻土",
+      "enLabel": "Till Soil",
+      "cat": "held",
+      "category": "held",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 10,
+      "playback": "once",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 5,
+          "name": "soil"
+        },
+        {
+          "frame": 6,
+          "name": "pull"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_hoe_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_hoe.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_hoe_NE.png",
+      "meta": "mannequins/actions/meta/uni_hoe.json",
+      "composite": "mannequins/actions/composites/uni_hoe.png",
+      "attachments": [
+        {
+          "kind": "hoe",
+          "label": "锄头",
+          "hand": "both",
+          "back": "mannequins/actions/layers/uni_hoe_back.png",
+          "sheet": "mannequins/actions/layers/uni_hoe_front.png",
+          "effect": "mannequins/actions/layers/uni_hoe_fx.png"
+        }
+      ]
+    },
+    {
+      "id": "uni_harvest",
+      "label": "镰刀收割",
+      "enLabel": "Harvest",
+      "cat": "held",
+      "category": "held",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 10,
+      "playback": "once",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 5,
+          "name": "harvest"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_harvest_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_harvest.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_harvest_NE.png",
+      "meta": "mannequins/actions/meta/uni_harvest.json",
+      "composite": "mannequins/actions/composites/uni_harvest.png",
+      "attachments": [
+        {
+          "kind": "sickle",
+          "label": "镰刀",
+          "hand": "right",
+          "back": "mannequins/actions/layers/uni_harvest_back.png",
+          "sheet": "mannequins/actions/layers/uni_harvest_front.png",
+          "effect": "mannequins/actions/layers/uni_harvest_fx.png"
+        }
+      ]
+    },
+    {
+      "id": "uni_chop_tree",
+      "label": "斧头砍树",
+      "enLabel": "Chop Wood",
+      "cat": "held",
+      "category": "held",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 10,
+      "playback": "once",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 5,
+          "name": "wood"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_chop_tree_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_chop_tree.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_chop_tree_NE.png",
+      "meta": "mannequins/actions/meta/uni_chop_tree.json",
+      "composite": "mannequins/actions/composites/uni_chop_tree.png",
+      "attachments": [
+        {
+          "kind": "axe",
+          "label": "伐木斧",
+          "hand": "both",
+          "back": "mannequins/actions/layers/uni_chop_tree_back.png",
+          "sheet": "mannequins/actions/layers/uni_chop_tree_front.png",
+          "effect": "mannequins/actions/layers/uni_chop_tree_fx.png"
+        }
+      ]
+    },
+    {
+      "id": "uni_open_pack",
+      "label": "打开背包",
+      "enLabel": "Open Backpack",
+      "cat": "held",
+      "category": "held",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 6,
+      "playback": "hold",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "bring_forward"
+        },
+        {
+          "frame": 7,
+          "name": "open"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_open_pack_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_open_pack.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_open_pack_NE.png",
+      "meta": "mannequins/actions/meta/uni_open_pack.json",
+      "composite": "mannequins/actions/composites/uni_open_pack.png",
+      "attachments": [
+        {
+          "kind": "pack",
+          "label": "背包",
+          "hand": "both",
+          "back": "mannequins/actions/layers/uni_open_pack_back.png",
+          "sheet": "mannequins/actions/layers/uni_open_pack_front.png",
+          "effect": "mannequins/actions/layers/uni_open_pack_fx.png"
+        }
+      ]
+    },
+    {
+      "id": "uni_open_map",
+      "label": "展开地图",
+      "enLabel": "Unfold Map",
+      "cat": "held",
+      "category": "held",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 6,
+      "playback": "hold",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 3,
+          "name": "unfold"
+        },
+        {
+          "frame": 7,
+          "name": "read"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_open_map_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_open_map.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_open_map_NE.png",
+      "meta": "mannequins/actions/meta/uni_open_map.json",
+      "composite": "mannequins/actions/composites/uni_open_map.png",
+      "attachments": [
+        {
+          "kind": "map",
+          "label": "地图",
+          "hand": "both",
+          "back": "mannequins/actions/layers/uni_open_map_back.png",
+          "sheet": "mannequins/actions/layers/uni_open_map_front.png",
+          "effect": "mannequins/actions/layers/uni_open_map_fx.png"
+        }
+      ]
+    },
+    {
+      "id": "uni_star_sweep",
+      "label": "横扫普攻·星弧",
+      "enLabel": "Star Sweep",
+      "cat": "held",
+      "category": "held",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 10,
+      "playback": "once",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "sweep"
+        },
+        {
+          "frame": 5,
+          "name": "spark"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_star_sweep_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_star_sweep.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_star_sweep_NE.png",
+      "meta": "mannequins/actions/meta/uni_star_sweep.json",
+      "composite": "mannequins/actions/composites/uni_star_sweep.png",
+      "attachments": [
+        {
+          "kind": "sweep",
+          "label": "星光刃",
+          "hand": "right",
+          "back": "mannequins/actions/layers/uni_star_sweep_back.png",
+          "sheet": "mannequins/actions/layers/uni_star_sweep_front.png",
+          "effect": "mannequins/actions/layers/uni_star_sweep_fx.png"
+        }
+      ]
     }
   ]
 }

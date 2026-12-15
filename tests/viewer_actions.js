@@ -18,6 +18,7 @@ class Element {
   appendChild(child) { this.children.push(child); }
   replaceChildren() { this.children = []; }
   setAttribute(k, value) { this[k] = value; }
+  removeAttribute(k) { delete this[k]; }
   addEventListener(k, fn) { this.handlers[k] = fn; }
   click() { if (!this.disabled) this.handlers.click({ currentTarget: this }); }
   querySelector(selector) {
@@ -66,8 +67,18 @@ assert.equal(+byId('four-dir-count').textContent, catalog.actions.filter(a => a.
 let samples = 0;
 for (const a of catalog.actions) {
   show(a.id);
-  for (const file of [a.skeleton, a.meta, a.partner?.skeleton, a.partner?.ref2CardSE, a.partner?.ref2CardNE,
-    ...(a.attachments || []).map(p => p.sheet)].filter(Boolean)) assert(fs.existsSync(path.join(root, file)), file);
+  const attachments = a.attachments || [];
+  if (a.category === 'held') {
+    assert.equal(attachments.length, 1);
+    const [prop] = attachments;
+    assert(prop.back && prop.sheet && prop.effect && prop.label && a.composite, a.id);
+    assert.equal(el('props').textContent, `${prop.label}：开`);
+  }
+  assert.equal(el('effects').classes.has('hidden'), !attachments.some(p => p.effect));
+  assert.equal(el('composite').classes.has('hidden'), !a.composite);
+  assert.equal(el('composite').href, a.composite ? `../${a.composite}` : undefined);
+  for (const file of [a.skeleton, a.meta, a.composite, a.partner?.skeleton, a.partner?.ref2CardSE, a.partner?.ref2CardNE,
+    ...attachments.flatMap(p => [p.back, p.sheet, p.effect])].filter(Boolean)) assert(fs.existsSync(path.join(root, file)), file);
   for (let i = 0; i < 4; i++) {
     dir(i);
     const ref = i % a.dirs >= 2 ? a.ref2CardNE : a.ref2CardSE;
@@ -75,7 +86,8 @@ for (const a of catalog.actions) {
     assert(fs.existsSync(path.join(root, ref)), ref);
     const canvas = view.current.ctx.canvas;
     const code = ['SE', 'SW', 'NE', 'NW'][i];
-    const paths = [a.skeleton, ...(a.attachments || []).map(p => p.sheet)];
+    const paths = [...attachments.map(p => p.back), a.skeleton, ...attachments.map(p => p.sheet),
+      ...attachments.map(p => p.effect)].filter(Boolean);
     if (a.partner) {
       if (a.partner.behind[code]) paths.unshift(a.partner.skeleton);
       else paths.push(a.partner.skeleton);
@@ -99,12 +111,51 @@ assert.equal(view.current.act.fps, 5);
 assert.equal(view.current.act.frames, 4);
 console.log(`${catalog.actions.length} catalog entries × 4 direction choices, including 15 legacy actions; ${samples} frame draws: OK`);
 
-// Deliberate mixed rates and changing positive/negative offsets, independent of the real artwork.
+// Synthetic clips let us exercise controls independently of the real artwork.
 const fixture = (category, frames, fps, playback) => ({
   category, id: category, label: category, enLabel: category, frames, fps, playback, dirs: 4,
   skeleton: 'a.png', ref2CardNE: 'a-ne.png', ref2CardSE: 'a-se.png', meta: 'meta.json', pivot: [32, 50],
   layout: ({ 4: '2x2', 6: '3x2', 8: '4x2', 12: '4x3' })[frames],
 });
+// Held props: all four layer combinations, even while paused or changing direction.
+const held = (kind, label) => ({ ...fixture('held', 8, 6, 'loop'), id: kind, composite: `${kind}-full.png`,
+  attachments: [{ kind, label, back: `${kind}-back.png`, sheet: `${kind}-front.png`, effect: `${kind}-fx.png` }] });
+mount([held('map', '地图'), held('pack', '背包'), fixture('hit', 4, 10, 'hold')]);
+filter('held');
+assert.equal(view.tiles.filter(t => t.visible).length, 2);
+assert.equal(el('filters').children[1].textContent, '持物 2');
+assert.equal(el('composite').href, '../map-full.png');
+assert(!el('layers').classes.has('hidden'));
+dir(2);
+el('prev').click(); tick(0);
+assert(view.paused);
+assert.deepEqual(files(), ['../map-back.png', '../a.png', '../map-front.png', '../map-fx.png']);
+const bodyRect = draws()[1].rect;
+assert.deepEqual(bodyRect.slice(0, 4), [448, 128, 64, 64]);
+assert(bodyRect[4] === 0 && bodyRect[5] === 0);
+assert.deepEqual(bodyRect.slice(6), [64, 64]);
+for (const { rect } of draws()) assert.deepEqual(rect, bodyRect);
+el('props').click(); tick(0);
+assert.equal(el('props')['aria-pressed'], 'false');
+assert.deepEqual(files(), ['../a.png', '../map-fx.png']);
+el('effects').click(); tick(0);
+assert.equal(el('effects')['aria-pressed'], 'false');
+assert.deepEqual(files(), ['../a.png']);
+el('props').click(); dir(3);
+assert.deepEqual(files(), ['../map-back.png', '../a.png', '../map-front.png']);
+assert.equal(view.current.frame, 7);
+show('pack');
+assert.equal(el('composite').href, '../pack-full.png');
+assert.equal(el('effects')['aria-pressed'], 'true');
+assert.deepEqual(files(), ['../pack-back.png', '../a.png', '../pack-front.png', '../pack-fx.png']);
+show('map');
+assert.equal(el('effects')['aria-pressed'], 'false');
+filter('hit');
+assert(el('layers').classes.has('hidden'));
+assert.equal(el('composite').href, undefined);
+console.log('Held category, four-layer composition, independent toggles and composite links: OK');
+
+// Deliberate mixed rates and changing positive/negative offsets.
 const offsets = [[-20, 4], [-14, 3], [5, -7], [6, 2], [1, 0], [0, 0]];
 mount([
   { ...fixture('combat', 6, 10, 'once'), events: [{ frame: 4, name: 'contact' }] },
@@ -175,6 +226,9 @@ assert.deepEqual(files(), ['../a.png']);
 pick('actrole', 'pair'); dir(1);
 assert.deepEqual(files(), ['../a.png', '../b.png']);
 show('life');
+assert.equal(el('props').textContent, '鱼竿：开');
+assert(el('effects').classes.has('hidden'));
+assert(el('composite').classes.has('hidden'));
 el('prev').click(); tick(0);
 assert.deepEqual(files(), ['../a.png', '../rod.png']);
 assert.deepEqual(draws()[0].rect, draws()[1].rect);
