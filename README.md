@@ -1,5 +1,7 @@
 # 🎨 Nano Banana 3 Pixel Character Craft **V2** (`nb3-pixel-character-craft`)
 
+> **工作区扩展：39 套动作白模**。保留原有 15 套，新增 [六类 24 套四向动作与验收清单](./ACTION_CHECKLIST.md)。包含 720 个主角色方向帧、56 个搭档方向帧、鱼竿与喷壶独立图层。无需联网即可生成和检验白模；不是已经上色的角色。
+
 > **V2 (`v2.0.0`) — Now Supporting 3 Camera Perspectives: Isometric 8-Dir (`iso8`) · Top-Down 4-Dir (`topdown4`) · 🆕 2D Side-Scroller Chibi (`side2`, MapleStory Style)!**  
 > **Pick a Studio Style Starter → Restyle into Your Character in Nano Banana 3 → Stamp onto 100% Clean-Room CC0 2-Bone IK Mannequins → Native-Pitch Extract & Auto-Mirror into a Game-Ready Sprite Sheet for Godot 4 / Unity / Phaser 3 / RPG Maker.**  
 > **V2 重磅升级：新增「2D 横版萌系视角（`side2` / 冒险岛风格）」——头身解耦 + 1px 对称轻弹步态 + 原生像素步距自动提取器，只需 1 次 1×4 生图即可自动镜像出左右双向完整行走动画！**
@@ -42,8 +44,8 @@ Everything below is **100% clean-room original**, bundled right inside this repo
 |---|---|---|
 | **⭐ `starters/`** | **12 Studio-Grade Style Starters** (`4 archetypes × 3 art styles` + 2 bonus Xianxia `64×64` starters), each with a 1:1 transparent pixel PNG, a ready-to-drop `512×512 #FF00FF` NB3 card, and a copyable restyle prompt | **CC0-1.0** |
 | **🦴 `mannequins/`** | **28 Procedural CC0 2-Bone IK Mannequin Sheets (1,184 frames total, zero clipping)** covering **Isometric 8-Dir (`iso8`)** + **Top-Down 4-Dir (`topdown4`)** (`V5.2` 8-frame `idle/walk/run`) + **🆕 2D Side-Scroller (`side2` / `side_chibi_64`, 4-frame `idle/walk/run/jump`)**, plus **72 Single-Shot `4:3 2×4` cards** and **`16:9 1×4` cards** | **CC0-1.0** |
-| **🎭 `mannequins/actions/`** | **14 Universal Everyday NPC Action Skeletons** (`studio_64`, 2-dir & 4-dir, 4-frame loops — sleeping, tea-toasting, eating, chatting, arguing, bowing, clapping, waving, stretching, etc.) with strict `propScope` rules (zero furniture baked in!) | **CC0-1.0** |
-| **🛠️ `tools/`** | **5 Zero-Setup Python CLI Scripts** (`uv run --with pillow --with numpy`): V5.2 `iso8`/`topdown4` generator (`build_mannequin_library.py`), **🆕 V2 `side2` generator (`build_side2_mannequins.py`)**, V2 native-pitch `--auto-pitch` + `2×4`/`1×4` extractor (`extract_nb3_strip.py`), rigid head/hat stabilizer & gait physics QC (`stabilize_strip.py`), and one-click auto-mirroring sheet assembler (`assemble_sheet.py`) | **MIT** |
+| **🎭 `mannequins/actions/`** | **39 action templates** (`studio_64`): 15 legacy and [24 four-direction expansions](./ACTION_CHECKLIST.md) with 4, 6, 8 or 12 frames per direction | **CC0-1.0** |
+| **🛠️ `tools/`** | Python CLI scripts (Pillow + NumPy): locomotion, side-scroller and [action](./tools/build_action.py) generators, virtual-grid extractor, stabilizer, auto-mirroring sheet assembler and review GIF exporter | **MIT** |
 | **📖 `SKILL.md` & `references/`** | **Full V2 Agent Runbook** (4-question onboarding, Pilot Gate anti-waste brake, Mode A Auto + Mode B Zero-API Web Relay), battle-tested NB3 prompt cookbook (`prompt-templates.md`, incl. **Templates S1/S2** for `side2`), and Godot 4 / Unity / Phaser 3 / RPG Maker import cheat sheet (`engine-import-guide.md`) | **MIT** |
 | **🖥️ `viewer/index.html`** | **Interactive Local Browser Viewer** with strict integer pixel scaling, 12-starter prompt copier, 8-dir compass inspector, **V2 `side2` showcase**, and a **live WASD playable Top-Down 4-dir courtyard sandbox** | **MIT** |
 
@@ -102,7 +104,40 @@ Need a classic 4-direction RPG (`S / E / N / W`) instead of 8-dir isometric? Gen
 
 ---
 
-## 🎭 7. 14 Universal Everyday NPC Action Skeletons (`mannequins/actions/`, CC0)
+## 🎭 7. Action library (`mannequins/actions/`, CC0)
+
+### 24 套四向扩展动作 · 多行参考卡
+
+从 [清单](./ACTION_CHECKLIST.md) 选动作。每项的 `frames` 覆盖目录顶层的旧版默认值。按 `layout` 的**列×行**顺序从左到右、从上到下提取，不要给多行卡直接套用旧的单排 4 帧切法。
+
+```bash
+# 在仓库根目录运行，依赖 Python 3、Pillow、NumPy。默认只校验已发布的模板。
+python3 tools/build_action.py --all-new
+python3 tools/build_action.py --category social
+python3 -m unittest discover -s tests -v
+node tests/viewer_actions.js
+python3 -m http.server 8899 --bind 127.0.0.1
+# 浏览器访问 http://127.0.0.1:8899/viewer/ → 通用动作
+```
+
+修改 [关键帧](./tools/action_poses.py) 后，使用 `python3 tools/build_action.py uni_jump --write` 重建单个动作，也可指定 `--category combat|hit|move|life|social|mood` 中的一类或 `--all-new`。写入会更新所选白模、参考卡、挂点和目录，不重建 15 个旧模板。`python3 tools/preview_actions.py --font /path/to/CJK.ttf` 可导出中文 GIF 和分帧图到 `scratch_qc/actions/`。
+
+```bash
+# 用跳跃白模卡完成一次离线提取和四向合图。给角色换装时，输入换成对应的渲染卡。
+for dir in SE NE; do
+  suffix=""; if [ "$dir" = NE ]; then suffix=_NE; fi
+  python3 tools/extract_nb3_strip.py --archetype studio_64 --action-id uni_jump \
+    --input "mannequins/actions/cards/ref2_uni_jump${suffix}.png" \
+    --output "scratch_qc/jump_A_${dir}.png"
+done
+python3 tools/assemble_sheet.py --archetype studio_64 --action-id uni_jump \
+  --perspective action4 --input-dir scratch_qc --prefix jump_A \
+  --output scratch_qc/jump_A.png --emit-meta
+```
+
+双人动作按 A 和 B 分开处理，各有两张卡；处理 B 时两个命令都加 `--role B`，文件前缀、输出路径也改成独立的 B 版本。B 的命名朝向按 A 的行索引，不是 B 本人的实际朝向。参见 [导入及叠图](./references/engine-import-guide.md) 和 [换装提示词](./references/prompt-templates.md)。
+
+### 原有 15 套动作 · 单排参考卡
 
 Make towns, teahouses, taverns, and classrooms feel genuinely alive without drawing bespoke animations per NPC. Every template strictly separates character pixels from scene furniture (`propScope: none` or `handheld`-only) so NPCs slot right behind Y-sorted tables and chairs:
 
@@ -124,6 +159,36 @@ Make towns, teahouses, taverns, and classrooms feel genuinely alive without draw
 | `uni_wave_beckon` | 👋 Wave & Beckon | 2-dir (`SE/SW`) | `none` | 1 |
 | `uni_stretch_yawn` | 🥱 Stretch & Yawn | 2-dir (`SE/SW`) | `none` | 1 |
 | `uni_clap_cheer` | 👏 Clap & Applaud | 4-dir (`SE/SW/NE/NW`) | `none` | 2 |
+| `uni_pickup` | 🧺 [Bend & Pick Up / 弯腰拾取](./mannequins/actions/uni_pickup_skeleton.png) | 4-dir (`SE/SW/NE/NW`) | `none` | 2 |
+
+### 增加动作模板：以 `uni_pickup` 为例
+
+工作区扩展示例，原版 14 套动作图不需要重新生成。第 1 帧站立，第 2 帧下蹲，第 3 帧手触地，第 4 帧收手起身。建议以 5 FPS 播放一次后切回待机，在第 3 帧由游戏处理拾取物。物品不画进白模。
+
+1. 在 [动作目录](./mannequins/actions/ACTIONS_CATALOG.json) 增加一个唯一 ID 和独立的图片路径。2 向只用 SE 卡，4 向另加 NE 卡。
+2. 在 [生成器的 POSES](./tools/build_action.py) 中定义同名的四个姿势。髋部高度和前移量用虚拟像素表示，躯干、颈部和左右臂用角度表示。该生成器适合双脚固定的站姿动作，不会重建旧动作。
+3. 在仓库根目录执行下列命令。`--write` 会写入该动作对应的白模和参考卡，不带它只校验。用预览器「通用动作」页检查四个方向。
+
+```bash
+python3 tools/build_action.py uni_pickup --write
+python3 tools/build_action.py uni_pickup
+python3 -m unittest discover -s tests
+```
+
+**离线验证**：下面直接用两张姿势卡模拟输入，不调用生图服务。制作上色角色时替换为模型返回的对应方向图片，沿用 [Template D](./references/prompt-templates.md)。日常动作和行走卡都是 16:9，但网格不同，必须显式使用 `--layout action`，不要锁头或强制水平居中。
+
+```bash
+for dir in SE NE; do
+  suffix=""; if [ "$dir" = NE ]; then suffix=_NE; fi
+  python3 tools/extract_nb3_strip.py --archetype studio_64 --layout action \
+    --input "mannequins/actions/cards/ref2_uni_pickup${suffix}.png" \
+    --output "scratch_qc/uni_pickup_${dir}.png"
+done
+python3 tools/assemble_sheet.py --archetype studio_64 --perspective action4 \
+  --input-dir scratch_qc --prefix uni_pickup --output scratch_qc/uni_pickup.png --emit-meta
+```
+
+新模板使用固定脚底基准 `(32, 50)`，按单格镜像，行顺序为 SE、SW、NE、NW。旧姿势卡在打包时逐帧横向居中过，提取会保留卡上位置，可能与旧白模在水平方向相差几个像素。
 
 ![Studio 64 Xianxia Benchmark and Universal Actions](./samples/xianxia_showcase/showcase_xianxia_studio64_display.png)
 
@@ -222,11 +287,17 @@ nb3-pixel-character-craft/
 │   ├── MANNEQUIN_CATALOG.json
 │   ├── {chibi_32,cozy_48,studio_64,heroic_128}/{iso8,topdown4}/
 │   ├── side_chibi_64/side2/       # 🆕 V2 2D Side-Scroller Chibi (idle/walk/run/jump + 1x4 cards + idle guide)
-│   └── actions/                   # 14 CC0 universal everyday NPC action skeletons & cards
+│   └── actions/                   # 39 templates, cards, meta/ tracks and layers/ props
 ├── references/
 │   ├── prompt-templates.md        # Restyle, 2x4 / h0-h1, V2 side2 S1/S2, action & troubleshooting prompts
 │   └── engine-import-guide.md     # Godot 4 / Unity / Phaser 3 / RPG Maker pivot & FPS guide (incl. side2)
 ├── tools/
+│   ├── build_action.py            # Single clip, category or --all-new; --write to publish
+│   ├── action_poses.py            # Hand-authored 4/6/8/12-frame key poses and events
+│   ├── action_rig.py              # IK, body rotation, attachments and anchors
+│   ├── action_library.py          # Pairing, packing, metadata and validation
+│   ├── action_schema.py           # Catalogue lookup and layout geometry
+│   ├── preview_actions.py         # Four-direction review GIFs and frame sheets
 │   ├── build_mannequin_library.py # Procedural V5.2 2-Bone IK CC0 mannequin generator (iso8/topdown4)
 │   ├── build_side2_mannequins.py  # 🆕 V2 2D Side-Scroller Chibi CC0 generator (idle/walk/run/jump)
 │   ├── extract_nb3_strip.py       # Lossless virtual-grid + V2 --auto-pitch native-pitch extractor

@@ -144,7 +144,33 @@ STRICT CONTINUITY & GRID LOCK:
 
 ---
 
-## 5. Template D — Universal Everyday Action Stamping (4-Frame Loop, `studio_64`)
+## 5. Template D+ — 四向变长动作（新 24 套，`studio_64`）
+
+先读动作目录。不含 `layout` 的 15 套旧模板使用下一节的 D；多行卡的布局为**列 × 行**，不能用宽高比猜测帧数。以下是白模卡规格，模型实际返回的分辨率可能不同。
+
+| Frames | Columns × rows | Grid | Reference image | Ratio |
+|---|---|---|---|---|
+| 4 | 2×2 | 128×128 | 2048×2048 | 1:1 |
+| 6 | 3×2 | 192×144 | 2304×1728 | 4:3 |
+| 8 | 4×2 | 256×144 | 2560×1440 | 16:9 |
+| 12 | 4×3 | 256×192 | 2560×1920 | 4:3 |
+
+图 1 是已确认的单人角色图，图 2 是动作条目或其 `partner` 下的相应方向卡。双人各自独立生成，B 的 SE 行实际面朝 NW，NE 行面朝 SW。6/8 帧卡的每行上下各留 4 个虚拟像素；所有姿势保持原位置。先试一个方向，确认换装后再继续。
+
+```text
+Dress only the grayscale figure in Image 2 as the character in Image 1.
+Action: <ACTION>. Exactly <FRAMES> poses, <COLS> columns by <ROWS> rows,
+read left to right then top to bottom. Preserve the <GRID> virtual pixel grid,
+each pose's direction, silhouette, limb placement, height and ground contact.
+Match the original pixel scale and empty margins. Do not recenter the frames.
+Back-facing poses show no eyes. Keep hands visible and aligned to the guide.
+Solid #FF00FF background. No shading outside the figure, scenery, shadows,
+labels, dividers, tools, other people or effects. No anti-aliasing.
+```
+
+用 `--archetype studio_64 --action-id <ID> --role A` 提取，搭档另用 `--role B`。保持同一 ID 和角色分别合图，不要开启锁头和水平稳定。这里只验证了白模参考卡往返；实际换装后仍需复核角色一致性、格子、对位和透明边缘。
+
+### Template D — Legacy Universal Everyday Action Stamping (4-Frame Loop, `studio_64`)
 
 - **Inputs**: `Image 1 = ref1`, `Image 2 = mannequins/actions/cards/ref2_<action_id>[_NE].png`
 - **Aspect Ratio / Resolution**: `16:9`, `2K` (`128×72` virtual grid)

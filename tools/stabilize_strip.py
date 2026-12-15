@@ -44,7 +44,7 @@ ARCH_HEAD_RATIO = {
 }
 
 
-def measure_strip_qc(arr, cell, neck_rel=None):
+def measure_strip_qc(arr, cell, neck_rel=None, *, gait=True):
     """Honest pixel-level stability & gait physics audit (head boil, foot planting, weight transfer & neck shear!)."""
     if neck_rel is None:
         neck_rel = ARCH_HEAD_RATIO.get(cell, 0.40)
@@ -53,19 +53,20 @@ def measure_strip_qc(arr, cell, neck_rel=None):
 
     y0s, y1s, hs = [], [], []
     tip_xs, head_ws, torso_cxs, head_cxs, foot_spans = [], [], [], [], []
-    clips, empties = 0, 0
+    clipped, empty, visible = [], [], []
 
-    for fr in frames:
+    for index, fr in enumerate(frames, start=1):
         a = fr[..., 3] > 0
         ys, xs = np.where(a)
         if len(ys) == 0:
-            empties += 1
+            empty.append(index)
             continue
+        visible.append(fr)
         y0, y1, x0, x1 = int(ys.min()), int(ys.max()), int(xs.min()), int(xs.max())
         h = y1 - y0 + 1
         y0s.append(y0); y1s.append(y1); hs.append(h)
         if y0 == 0 or y1 == cell - 1 or x0 == 0 or x1 == cell - 1:
-            clips += 1
+            clipped.append(index)
         # Topmost visible pixel row (catches hat-tip / hair-top X wobble)
         tip_row = np.where(a[y0, :])[0]
         tip_xs.append(float(np.median(tip_row)))
@@ -88,14 +89,13 @@ def measure_strip_qc(arr, cell, neck_rel=None):
     # Bob-compensated head+hat pixel boiling percentage vs Frame 1
     boil_pcts = []
     if len(y0s) >= 2:
-        ref = frames[0]
+        ref = visible[0]
         ref_y0 = y0s[0]
         ref_h = hs[0]
         band_h = max(4, int(round(ref_h * neck_rel)))
         ref_patch = ref[ref_y0:min(cell, ref_y0 + band_h), :]
-        for idx in range(1, len(frames)):
-            fy0 = y0s[idx]
-            cur_patch = frames[idx][fy0:min(cell, fy0 + band_h), :]
+        for frame, fy0 in zip(visible[1:], y0s[1:]):
+            cur_patch = frame[fy0:min(cell, fy0 + band_h), :]
             mh = min(ref_patch.shape[0], cur_patch.shape[0])
             rp = ref_patch[:mh]
             cp = cur_patch[:mh]
@@ -107,17 +107,20 @@ def measure_strip_qc(arr, cell, neck_rel=None):
                 boil_pcts.append(float(changed.sum() / union.sum() * 100.0))
 
     # Gait physics & foot planting metrics (8-frame walk/run cycles)
-    f4_to_f5 = int(y1s[4] - y1s[3]) if len(y1s) == 8 else None
-    f8_to_f1 = int(y1s[0] - y1s[7]) if len(y1s) == 8 else None
-    floating_foot = bool(len(y1s) == 8 and (f4_to_f5 < 0 or f8_to_f1 < 0))
+    check_stride = gait and n == 8 and not empty
+    f4_to_f5 = int(y1s[4] - y1s[3]) if check_stride else None
+    f8_to_f1 = int(y1s[0] - y1s[7]) if check_stride else None
+    floating_foot = bool(check_stride and (f4_to_f5 < 0 or f8_to_f1 < 0))
     bob_span = int(max(y0s) - min(y0s)) if len(y0s) >= 2 else 0
     bh_diffs = [t - h for t, h in zip(torso_cxs, head_cxs)]
     neck_shear = round(float(max(bh_diffs) - min(bh_diffs)), 2) if len(bh_diffs) >= 2 else 0.0
 
     return {
         "frames": n,
-        "emptyFrames": empties,
-        "clipFrames": clips,
+        "emptyFrames": len(empty),
+        "clipFrames": len(clipped),
+        "emptyFrameNumbers": empty,
+        "clipFrameNumbers": clipped,
         "minH": min(hs) if hs else 0,
         "maxH": max(hs) if hs else 0,
         "bobSpanPx": bob_span,

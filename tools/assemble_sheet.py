@@ -20,7 +20,7 @@ with automatic horizontal mirroring to save 40% generation cost:
       Auto-mirrored dirs   : SW <- flip(SE)
       Output row order     : 0:SE, 1:SW
 
-  - action4  (4 dirs x 4 frames):
+  - action4  (4 dirs x 4 frames; 4/6/8/12 with --action-id):
       Input canonical dirs : SE, NE           (2 dirs x 1 call = 2 calls)
       Auto-mirrored dirs   : SW <- flip(SE), NW <- flip(NE)
       Output row order     : 0:SE, 1:SW, 2:NE, 3:NW
@@ -53,6 +53,10 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+if __package__:
+    from .action_schema import load_action
+else:
+    from action_schema import load_action
 from stabilize_strip import measure_strip_qc, find_core_dx, shift_frame, auto_detect_neck_y, ARCH_HEAD_RATIO
 
 ARCH_CELL = {
@@ -101,6 +105,8 @@ PERSPECTIVE_SPECS = {
     "action2": {
         "frames": 4,
         "halves": (None,),
+        "recommendedFps": 5,
+        "frameDurationMs": 200,
         "rows": [
             ("SE", "SE", False),
             ("SW", "SE", True),
@@ -109,6 +115,8 @@ PERSPECTIVE_SPECS = {
     "action4": {
         "frames": 4,
         "halves": (None,),
+        "recommendedFps": 5,
+        "frameDurationMs": 200,
         "rows": [
             ("SE", "SE", False),
             ("SW", "SE", True),
@@ -129,7 +137,7 @@ def flip_strip_cells_h(strip_im, cell):
     return out
 
 
-def resolve_strip_path(input_dir, prefix, dir_code, half, pattern=None):
+def resolve_strip_path(input_dir, prefix, dir_code, half, pattern=None, *, strict_prefix=False):
     """Finds matching strip PNG using custom pattern or standard naming conventions."""
     if pattern:
         rel = pattern.format(prefix=prefix, dir=dir_code, half=half or "")
@@ -154,10 +162,12 @@ def resolve_strip_path(input_dir, prefix, dir_code, half, pattern=None):
                 f"{prefix}_{dir_code.lower()}.png",
                 f"{prefix}.png" if dir_code == "SE" else f"{prefix}_{dir_code}.png",
             ])
-        candidates.extend([
-            f"{dir_code}.png",
-            f"{dir_code.lower()}.png",
-        ])
+        # Never mix a missing partner strip with an unprefixed character.
+        if not prefix or not strict_prefix:
+            candidates.extend([
+                f"{dir_code}.png",
+                f"{dir_code.lower()}.png",
+            ])
 
     for name in candidates:
         p = os.path.join(input_dir, name)
@@ -216,21 +226,33 @@ def stabilize_row_image(row_im, cell, lock_head=False, head_ratio=None, neck_y_o
     return Image.fromarray(np.concatenate(aligned, axis=1), "RGBA")
 
 
-def qc_row(row_im, cell, dir_code, head_ratio=None):
+def qc_row(row_im, cell, dir_code, head_ratio=None, *, gait=True):
     """Honest pixel-level stability & gait physics audit (foot planting, bob, neck shear & pixel boiling!)."""
     arr = np.array(row_im.convert("RGBA"))
-    m = measure_strip_qc(arr, cell, neck_rel=head_ratio)
+    m = measure_strip_qc(arr, cell, neck_rel=head_ratio, gait=gait)
     m["dir"] = dir_code
     m["headCxWobblePx"] = m["torsoCxWobblePx"]
     return m
 
 
-def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, pattern=None, emit_meta=False, stabilize=False, lock_head=False, head_ratio=None, neck_y=None):
+def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, pattern=None, emit_meta=False,
+                   stabilize=False, lock_head=False, head_ratio=None, neck_y=None, action_id=None, role="A"):
+    output_path = os.fspath(output_path)
+    is_action = perspective in ("action2", "action4")
+    action = None
+    if action_id is not None:
+        action = load_action(action_id, role)
+        if archetype != "studio_64" or perspective != f"action{action['dirs']}":
+            raise ValueError(f"{action_id} requires studio_64 and action{action['dirs']}")
+        if stabilize or lock_head:
+            raise ValueError("Catalogued actions preserve intentional motion; disable stabilization and head lock")
+    elif role != "A":
+        raise ValueError("Role B requires a paired action ID")
     spec = PERSPECTIVE_SPECS[perspective]
     cell = ARCH_CELL[archetype]
     if head_ratio is None:
         head_ratio = 0.50 if archetype == "side_chibi_64" else ARCH_HEAD_RATIO.get(cell, 0.40)
-    n_frames = spec["frames"]
+    n_frames = action["frames"] if action else spec["frames"]
     n_rows = len(spec["rows"])
 
     # Load canonical rows (auto-supports BOTH single-shot 2x4 8-frame strips AND legacy h0+h1 4-frame strips!)
@@ -276,12 +298,12 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
                 row_im.paste(im0, (0, 0))
                 row_im.paste(im1, (cell * 4, 0))
         else:
-            p0 = resolve_strip_path(input_dir, prefix, src_dir, None, pattern)
+            p0 = resolve_strip_path(input_dir, prefix, src_dir, None, pattern, strict_prefix=action is not None)
             if not os.path.exists(p0):
                 missing.append(p0)
                 continue
             im0 = Image.open(p0).convert("RGBA")
-            expected = (cell * 4, cell)
+            expected = (cell * n_frames, cell)
             if im0.size != expected:
                 raise ValueError(f"Expected {expected} for {p0}, got {im0.size}")
             row_im.paste(im0, (0, 0))
@@ -299,7 +321,7 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
         if do_flip:
             row_im = flip_strip_cells_h(row_im, cell)
         sheet.paste(row_im, (0, r_idx * cell))
-        row_reports.append(qc_row(row_im, cell, dir_code, head_ratio=head_ratio))
+        row_reports.append(qc_row(row_im, cell, dir_code, head_ratio=head_ratio, gait=not is_action))
 
     out_dir = os.path.dirname(os.path.abspath(output_path))
     if out_dir:
@@ -314,7 +336,9 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
     max_neck_shear = max((r["neckShearSpanPx"] for r in row_reports), default=0.0)
     max_bob = max((r["bobSpanPx"] for r in row_reports), default=0)
     floating_rows = [r["dir"] for r in row_reports if r.get("floatingFootAlert")]
-    passed = (total_clips == 0 and total_empty == 0 and max_wobble <= 2.0 and len(floating_rows) == 0)
+    # Turns, rolls and jumps deliberately move the torso and feet. Still measure
+    # their displacement, but never treat it as walk-cycle drift or a heel strike.
+    passed = total_clips == total_empty == 0 and (is_action or (max_wobble <= 2.0 and not floating_rows))
     hints = []
     if floating_rows:
         hints.append(f"FLOATING_FOOT alert on {floating_rows}: heel strike moved UP instead of DOWN. Avoid --sym-bob or use 1-shot 2x4 ref2 cards.")
@@ -353,6 +377,15 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
         },
     }
 
+    if action:
+        fps = action["fps"]
+        report.update(actionId=action_id, role=role, frames=n_frames, fps=fps, recommendedFps=fps,
+                      frameDurationMs=1000 / fps, events=action["events"], pivot=action["pivot"],
+                      playback=action["playback"], layout=action.get("layout", "action"))
+        for key in ("category", "partner", "attachments", "meta"):
+            if key in action:
+                report[key] = action[key]
+
     if emit_meta:
         meta_path = os.path.splitext(output_path)[0] + ".meta.json"
         with open(meta_path, "w", encoding="utf-8") as f:
@@ -368,7 +401,9 @@ def main():
     )
     ap.add_argument("--perspective", required=True, choices=list(PERSPECTIVE_SPECS.keys()))
     ap.add_argument("--archetype", required=True, choices=list(ARCH_CELL.keys()))
-    ap.add_argument("--input-dir", required=True, help="Directory containing extracted 4-frame strip PNGs")
+    ap.add_argument("--input-dir", required=True, help="Directory containing extracted single-row strip PNGs")
+    ap.add_argument("--action-id", help="Use the catalogue's frame count, playback policy and events")
+    ap.add_argument("--role", choices=("A", "B"), default="A", help="Actor in a paired action; use separate prefixes or directories")
     ap.add_argument("--prefix", default="", help="Filename prefix (e.g. cn_wuxia_studio_64)")
     ap.add_argument("--pattern", default=None, help="Optional custom format string with {prefix}, {dir}, {half}")
     ap.add_argument("--output", required=True, help="Output assembled sprite sheet PNG path")
@@ -379,19 +414,24 @@ def main():
     ap.add_argument("--neck-y", type=int, default=None, help="Optional explicit chin/collar seam Y row")
     args = ap.parse_args()
 
-    rep = assemble_sheet(
-        perspective=args.perspective,
-        archetype=args.archetype,
-        input_dir=args.input_dir,
-        prefix=args.prefix,
-        output_path=args.output,
-        pattern=args.pattern,
-        emit_meta=args.emit_meta,
-        stabilize=args.stabilize,
-        lock_head=args.lock_head,
-        head_ratio=args.head_ratio,
-        neck_y=args.neck_y,
-    )
+    try:
+        rep = assemble_sheet(
+            perspective=args.perspective,
+            archetype=args.archetype,
+            input_dir=args.input_dir,
+            prefix=args.prefix,
+            output_path=args.output,
+            pattern=args.pattern,
+            emit_meta=args.emit_meta,
+            stabilize=args.stabilize,
+            lock_head=args.lock_head,
+            head_ratio=args.head_ratio,
+            neck_y=args.neck_y,
+            action_id=args.action_id,
+            role=args.role,
+        )
+    except (ValueError, FileNotFoundError) as exc:
+        ap.error(str(exc))
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     if not rep["qc"]["pass"]:
         sys.exit(2)

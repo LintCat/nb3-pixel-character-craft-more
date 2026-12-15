@@ -25,8 +25,6 @@ from PIL import Image, ImageDraw, ImageFont
 OUT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAN_ROOT = os.path.join(OUT_ROOT, "mannequins")
 QC_DIR = os.path.join(OUT_ROOT, "scratch_qc")
-os.makedirs(MAN_ROOT, exist_ok=True)
-os.makedirs(QC_DIR, exist_ok=True)
 
 # Unified 4-tone neutral greyscale limb-coding palette
 COL_OUTLINE = (18, 18, 22, 255)      # #121216 Pitch Charcoal (1px closed outline + creases + eyes)
@@ -645,6 +643,8 @@ def export_nb3_cards(sheet, cfg, persp_id, kind, out_card_dir):
 
 
 def build_all():
+    os.makedirs(MAN_ROOT, exist_ok=True)
+    os.makedirs(QC_DIR, exist_ok=True)
     manifest = {"perspectives": {}, "archetypes": {}}
     for pid, pdef in PERSPECTIVES.items():
         manifest["perspectives"][pid] = {

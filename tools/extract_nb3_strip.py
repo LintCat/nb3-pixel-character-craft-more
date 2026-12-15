@@ -25,6 +25,11 @@ import argparse
 import numpy as np
 from PIL import Image
 
+if __package__:
+    from .action_schema import CELL, action_layout, load_action
+else:
+    from action_schema import CELL, action_layout, load_action
+
 SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ARCH_GRID = {
@@ -34,6 +39,9 @@ ARCH_GRID = {
     "heroic_128":    {"cell": 128, "foot_y": 110, "grid": (256, 144), "centers": [33, 96, 160, 223],  "base_y": 127},
     "side_chibi_64": {"cell": 64,  "foot_y": 59,  "grid": (192, 108), "centers": [24, 72, 120, 168],  "base_y": 92},
 }
+
+# Template D uses a different pitch from studio_64 locomotion (20x vs 16x at 2K).
+ACTION_GRID = {"cell": 64, "foot_y": 50, "grid": (128, 72), "centers": [16, 48, 80, 112], "base_y": 58}
 
 # V5 Single-Shot 4:3 2x4 Grids (All 8 frames in ONE NB3 call — 50% cheaper & zero h0/h1 seam!)
 ARCH_GRID_2X4 = {
@@ -112,7 +120,7 @@ def sample_virtual_grid(img_path, gw, gh):
     return grid_rgb, leak_pct, var_score
 
 
-def remove_magenta_and_defringe(grid_rgb):
+def remove_magenta_and_defringe(grid_rgb, *, keep_diagonals=False):
     """Flood-fill background magenta removal + 1px pink-fringe cleanup on outer edge."""
     gh, gw = grid_rgb.shape[:2]
     strong, soft = is_magenta_bg(grid_rgb)
@@ -161,6 +169,11 @@ def remove_magenta_and_defringe(grid_rgb):
         np.roll(fg, 1, 0).astype(int) + np.roll(fg, -1, 0).astype(int)
         + np.roll(fg, 1, 1).astype(int) + np.roll(fg, -1, 1).astype(int)
     )
+    if keep_diagonals:
+        # Thin action details (e.g. the bowl rim) may only touch a diagonal.
+        for dy in (-1, 1):
+            for dx in (-1, 1):
+                nb += np.roll(fg, (dy, dx), axis=(0, 1))
     fg = fg & (nb >= 1)
 
     rgba = np.zeros((gh, gw, 4), dtype=np.uint8)
@@ -169,8 +182,10 @@ def remove_magenta_and_defringe(grid_rgb):
     return rgba
 
 
-def extract_4_frames(img_path, archetype, ref2_path=None, out_strip_path=None):
-    cfg = ARCH_GRID[archetype]
+def extract_4_frames(img_path, archetype, ref2_path=None, out_strip_path=None, *, action=False):
+    if action and archetype != "studio_64":
+        raise ValueError("Action cards require studio_64")
+    cfg = ACTION_GRID if action else ARCH_GRID[archetype]
     cell = cfg["cell"]
     foot_y = cfg["foot_y"]
     gw, gh = cfg["grid"]
@@ -178,7 +193,10 @@ def extract_4_frames(img_path, archetype, ref2_path=None, out_strip_path=None):
     base_y = cfg["base_y"]
 
     grid_rgb, leak_pct, var_score = sample_virtual_grid(img_path, gw, gh)
-    rgba = remove_magenta_and_defringe(grid_rgb)
+    rgba = remove_magenta_and_defringe(grid_rgb, keep_diagonals=action)
+    if action:
+        # Prevent magenta fringes in previews and engines sampling transparent RGB.
+        rgba[rgba[..., 3] == 0] = 0
 
     # Optional: load matching ref2 card on exact same (gw, gh) grid to align each frame's exact foot_y & center_x!
     ref_boxes = None
@@ -203,6 +221,11 @@ def extract_4_frames(img_path, archetype, ref2_path=None, out_strip_path=None):
 
     for i in range(4):
         x0, x1 = bounds[i], bounds[i + 1]
+        if action:
+            # Legacy gestures may cross a slot boundary. Include neighbouring
+            # half-slots, then assign each connected shape to just one pose.
+            x0 = centers[i - 1] if i else 0
+            x1 = centers[i + 1] if i < 3 else gw
         slot = rgba[:, x0:x1].copy()
         # Prune tiny detached edge slivers (e.g. a neighbor frame's cape/ribbon tip peeking across slot boundary!)
         fg = slot[..., 3] > 0
@@ -235,8 +258,12 @@ def extract_4_frames(img_path, archetype, ref2_path=None, out_strip_path=None):
         if comps:
             max_area = max(c[0] for c in comps)
             for area, touches_lr, pts in comps:
-                # Drop small fragments touching the left/right cut seam (<12% of main character area)
-                if touches_lr and area < max(45, int(max_area * 0.12)):
+                if action:
+                    center = x0 + sum(px for _, px in pts) / area
+                    drop = not (bounds[i] <= center < bounds[i + 1])
+                else:
+                    drop = touches_lr and area < max(45, int(max_area * 0.12))
+                if drop:
                     for py, px in pts:
                         slot[py, px] = (0, 0, 0, 0)
         ys, xs = np.where(slot[..., 3] > 0)
@@ -261,17 +288,16 @@ def extract_4_frames(img_path, archetype, ref2_path=None, out_strip_path=None):
             # or use direct grid offset `y_min + dy_shift` (exact since NB3 painted right onto ref2's grid!).
             pass
 
-        # 2) Horizontal X: compute center of mass of the CORE FACE + UPPER-TORSO BAND (38%..70% from top)
-        #    rather than top 30% — avoids being hijacked by asymmetric oversized hats (e.g. witch hats),
-        #    tall hairpins, swinging capes, or striding feet!
-        core_y0 = max(0, int(round(fh * 0.38)))
-        core_y1 = min(fh, max(core_y0 + 4, int(round(fh * 0.70))))
-        _, core_xs = np.where(crop[core_y0:core_y1, :, 3] > 0)
-        if len(core_xs):
-            head_cx_local = float(np.median(core_xs))
+        if action:
+            # Keep the pose card's slot pivot. Recentring a leaning torso slides the feet.
+            tx = cell // 2 + x0 + x_min - centers[i]
         else:
-            head_cx_local = fw / 2.0
-        tx = int(round(cell / 2.0 - head_cx_local))
+            # Locomotion: align the core band rather than asymmetric hats, capes or feet.
+            core_y0 = max(0, int(round(fh * 0.38)))
+            core_y1 = min(fh, max(core_y0 + 4, int(round(fh * 0.70))))
+            _, core_xs = np.where(crop[core_y0:core_y1, :, 3] > 0)
+            head_cx_local = float(np.median(core_xs)) if len(core_xs) else fw / 2.0
+            tx = int(round(cell / 2.0 - head_cx_local))
 
         # Clamp safely inside cell so nothing ever clips!
         ty = max(1, min(cell - 1 - fh, ty))
@@ -280,12 +306,12 @@ def extract_4_frames(img_path, archetype, ref2_path=None, out_strip_path=None):
         frame_stats.append({"frame": i + 1, "h": fh, "w": fw, "tx": tx, "ty": ty})
 
     if out_strip_path:
-        os.makedirs(os.path.dirname(out_strip_path), exist_ok=True)
+        os.makedirs(os.path.dirname(os.path.abspath(out_strip_path)), exist_ok=True)
         strip.save(out_strip_path)
 
     return {
         "archetype": archetype,
-        "layout": "1x4",
+        "layout": "action" if action else "1x4",
         "grid": [gw, gh],
         "leak_pct": round(leak_pct, 2),
         "var_score": round(var_score, 2),
@@ -330,6 +356,76 @@ def sample_slot_virtual_grid(arr, sx, sy, vx0, vx1, vy0, vy1):
     fg = ~strong_bg
     leak = float((mad.mean(axis=0)[fg] > 18.0).mean() * 100.0) if np.any(fg) else 0.0
     return rgb, leak, best_sc
+
+
+def _sample_action_grid(img_path, gw, gh):
+    """Read an integer-scale pose card losslessly, or phase-align a rendered card."""
+    with Image.open(img_path) as image:
+        w, h = image.size
+        sx, sy = w / gw, h / gh
+        if min(sx, sy) < 1 or abs(sx / sy - 1) > 0.025:
+            raise ValueError(f"Expected a {gw}x{gh} action grid; incompatible input size {w}x{h}")
+        if image.mode != "RGB":
+            image = image.convert("RGB")
+        raw = np.asarray(image)
+
+    if w % gw == h % gh == 0 and sx == sy:
+        # Verify block registration rather than assuming every full-size PNG
+        # is an unmodified reference. Do not denoise isolated pose pixels.
+        step = w // gw
+        mid = step // 2
+        rgb = raw[mid::step, mid::step]
+        if (np.array_equal(rgb, raw[::step, ::step])
+                and np.array_equal(rgb, raw[step-1::step, step-1::step])):
+            bg = np.all(rgb == (255, 0, 255), axis=-1)
+            if bg.any():
+                rgba = np.zeros((gh, gw, 4), dtype=np.uint8)
+                rgba[~bg, :3] = rgb[~bg]
+                rgba[~bg, 3] = 255
+                return rgba, 0.0, 0.0, "center"
+
+    rgb, leak, variance = sample_slot_virtual_grid(raw, sx, sy, 0, gw, 0, gh)
+    rgba = remove_magenta_and_defringe(rgb, keep_diagonals=True)
+    rgba[rgba[..., 3] == 0] = 0
+    return rgba, leak, variance, "median"
+
+
+def extract_action_frames(img_path, action_id, out_strip_path, role="A"):
+    """Flatten a catalogued card in row-major order without moving any frame's pivot."""
+    action = load_action(action_id, role)
+    output = os.fspath(out_strip_path) if out_strip_path is not None else None
+    common = {"actionId": action_id, "role": role, "frameCount": action["frames"],
+              "pivot": action["pivot"], "archetype": "studio_64"}
+    if "layout" not in action:
+        legacy = extract_4_frames(img_path, "studio_64", out_strip_path=output, action=True)
+        return {**common, **legacy}
+
+    cols, rows, gw, gh, _ = action_layout(action["frames"])
+    grid, leak, variance, method = _sample_action_grid(img_path, gw, gh)
+    row_h = gh // rows
+    pad = (row_h - CELL) // 2
+    strip = Image.new("RGBA", (action["frames"] * CELL, CELL))
+    stats = []
+    for i in range(action["frames"]):
+        r, c = divmod(i, cols)
+        slot = grid[r * row_h:(r + 1) * row_h, c * CELL:(c + 1) * CELL]
+        ys, xs = np.where(slot[..., 3])
+        if not len(ys):
+            raise ValueError(f"{action_id} {role} F{i+1}: empty frame; check card layout")
+        x0, x1 = int(xs.min()), int(xs.max())
+        y0, y1 = int(ys.min()) - pad, int(ys.max()) - pad
+        if x0 <= 0 or x1 >= CELL - 1 or y0 <= 0 or y1 >= CELL - 1:
+            raise ValueError(f"{action_id} {role} F{i+1}: touches or exceeds cell bounds; check layout")
+        strip.paste(Image.fromarray(slot[pad:pad + CELL]), (i * CELL, 0))
+        stats.append({"frame": i + 1, "w": x1 - x0 + 1, "h": y1 - y0 + 1,
+                      "tx": x0, "ty": y0, "y0": y0, "y1": y1})
+
+    if output is not None:
+        os.makedirs(os.path.dirname(os.path.abspath(output)), exist_ok=True)
+        strip.save(output)
+    return {**common, "layout": action["layout"], "grid": [gw, gh], "sampling": method,
+            "leak_pct": round(leak, 2), "var_score": round(variance, 2),
+            "frames": stats, "out": output}
 
 
 def extract_8_frames_2x4(img_path, archetype, ref2_path=None, out_strip_path=None):
@@ -651,15 +747,23 @@ def extract_4_frames_auto_pitch(img_path, archetype, out_strip_path=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", required=True, help="Raw NB3 image path (4:3 2x4 8-frame OR 16:9 1x4 4-frame)")
+    ap.add_argument("--input", required=True, help="Raw NB3 image or action pose card")
     ap.add_argument("--archetype", required=True, choices=list(ARCH_GRID.keys()))
-    ap.add_argument("--layout", default="auto", choices=["auto", "1x4", "2x4"], help="Card layout (auto detects 4:3 2x4 vs 16:9 1x4)")
+    ap.add_argument("--layout", default="auto", choices=["auto", "1x4", "2x4", "action"], help="Use action for Template D cards. Add --action-id for multi-row actions.")
+    ap.add_argument("--action-id", help="Action catalogue ID; selects the exact frame count and card layout")
+    ap.add_argument("--role", choices=("A", "B"), default="A", help="Use B for the partner's separate card")
     ap.add_argument("--auto-pitch", action="store_true", help="Use V2 native-pitch gradient-autocorrelation extractor (default ON for side_chibi_64)")
     ap.add_argument("--ref2", default=None, help="Matching ref2 pose card path for sub-pixel alignment")
-    ap.add_argument("--output", required=True, help="Output transparent sprite strip PNG (8-frame for 2x4, 4-frame for 1x4)")
+    ap.add_argument("--output", required=True, help="Output single-row transparent sprite strip PNG")
     args = ap.parse_args()
 
     layout = args.layout
+    if args.action_id is not None:
+        if layout not in ("auto", "action"):
+            ap.error("--action-id requires --layout action or auto")
+        layout = "action"
+    elif args.role != "A":
+        ap.error("--role B requires --action-id")
     if layout == "auto":
         with Image.open(args.input) as im:
             aspect = im.width / float(max(1, im.height))
@@ -668,7 +772,17 @@ def main():
         else:
             layout = "1x4"
 
-    if layout == "2x4":
+    if layout == "action":
+        if args.archetype != "studio_64" or args.auto_pitch:
+            ap.error("--layout action requires --archetype studio_64 without --auto-pitch")
+        if args.action_id is None:
+            res = extract_4_frames(args.input, args.archetype, args.ref2, args.output, action=True)
+        else:
+            try:
+                res = extract_action_frames(args.input, args.action_id, args.output, args.role)
+            except ValueError as exc:
+                ap.error(str(exc))
+    elif layout == "2x4":
         res = extract_8_frames_2x4(args.input, args.archetype, args.ref2, args.output)
     elif args.auto_pitch or args.archetype == "side_chibi_64":
         res = extract_4_frames_auto_pitch(args.input, args.archetype, args.output)

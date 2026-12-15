@@ -160,26 +160,58 @@
     .cmp-desc { font-size: 11.5px; color: #d6c9b6; line-height: 1.45; }
     .cmp-games { font-size: 11px; color: var(--mint); font-weight: 600; }
 
-    /* View 3: 14 Universal Action Mannequins */
+    /* View 3: Universal Action Mannequins */
     .act-layout {
-      width: 100%; display: grid; grid-template-columns: 1fr 330px; gap: 14px; align-items: start;
+      width: 100%; display: grid; grid-template-columns: minmax(0,1fr) 380px; gap: 14px; align-items: start;
     }
-    @media (max-width: 980px) { .act-layout { grid-template-columns: 1fr; } }
     .act-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(153px, 1fr)); gap: 10px;
     }
     .act-card {
       background: var(--panel); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 10px;
-      padding: 9px; cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+      padding: 8px; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 6px;
     }
     .act-card:hover { border-color: rgba(240,192,109,0.5); }
-    .act-card.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(240,192,109,0.2); }
+    button.act-card.active { border-color: var(--gold); background: #352b21; box-shadow: 0 0 0 2px rgba(240,192,109,0.2); }
     .act-canvas-box {
-      height: 124px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
-      position: relative;
+      width: 100%; height: 128px; border-radius: 7px; display: grid; place-items: center;
+      grid-template: minmax(0,1fr) / minmax(0,1fr);
     }
-    .act-title { font-size: 12.5px; font-weight: 700; color: var(--gold-soft); }
-    .act-sub { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .act-canvas-box canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .act-title { font-size: 13px; color: var(--gold-soft); }
+    .act-sub { font-size: 11px; line-height: 1.45; color: var(--muted); }
+    .act-player { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+    .act-player .act-canvas-box { height: 192px; position: relative; }
+    .act-player a { color: var(--sky); text-underline-offset: 3px; }
+    .act-player summary { font-size: 13px; color: var(--gold-soft); cursor: pointer; padding: 5px 0; }
+    #act-panel-meta { white-space: pre-line; margin-bottom: 6px; }
+    .act-player .card-preview { margin: 6px 0; max-height: 174px; object-fit: contain; }
+    #act-status { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--mint); font-variant-numeric: tabular-nums; }
+    #act-events:empty { display: none; }
+    #act-events button { font-weight: 500; color: var(--mint); background: #20372e; }
+    #act-events button.active { color: #123424; background: var(--mint); border-color: var(--mint); }
+    #act-directions, .act-transport { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+    #act-directions button, .act-transport button { padding-inline: 1px; }
+    #act-filters button:disabled { opacity: 0.5; cursor: default; }
+    .act-scroll-note { display: none; }
+    #view-actions button { min-height: 35px; touch-action: manipulation; }
+    #act-scrub { width: 100%; margin: 0; accent-color: var(--gold); cursor: pointer; min-height: 24px; }
+    @media (min-width: 821px) {
+      .act-player { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+      .act-player > * { flex-shrink: 0; }
+    }
+    @media (max-width: 820px) {
+      .act-layout { grid-template-columns: minmax(0,1fr); gap: 8px; }
+      .act-grid { display: flex; overflow-x: auto; padding: 4px; scroll-snap-type: x proximity; scroll-padding: 4px; gap: 8px; }
+      .act-card { flex: 0 0 136px; scroll-snap-align: start; padding: 6px; gap: 3px; }
+      .act-card .act-canvas-box { height: 88px; }
+      .act-player { padding: 10px; gap: 7px; }
+      .act-scroll-note { display: inline; color: var(--gold); }
+      #view-actions button { min-height: 40px; }
+      #act-filters { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; width: 100%; }
+      #act-filters button { padding: 2px; }
+      #view-actions .toolbar-row { padding: 6px; gap: 5px; }
+    }
 
     /* View Matrix: 3 Art Styles x 4 Detail Tiers (12 live animated cells!) */
     .mtx-wrap { width: 100%; display: flex; flex-direction: column; gap: 10px; }
@@ -271,7 +303,7 @@
   <header>
     <div class="brand">
       <div class="title">🦴 100% 原创 CC0 像素角色白模库检视台（专为 Nano Banana 3 Skill 打造）</div>
-      <div class="sub">双视角（等距 8 向 + 俯视 4 向）× 4 大经典游戏体型（32 / 48 / 64 / 128px）× 14 套通用日常动作 · 零第三方版权 · 1,152 帧零裁切</div>
+      <div class="sub">双视角（等距 8 向 + 俯视 4 向）× 4 大经典游戏体型（32 / 48 / 64 / 128px）· <span data-action-count></span> 套通用动作 · 零第三方版权 · 1,152 帧零裁切</div>
     </div>
     <div class="tab-bar">
       <button class="tab-btn active" data-view="starters">⭐ 精品风格母版库(12格)</button>
@@ -281,13 +313,13 @@
       <button class="tab-btn" data-view="samples">✨ 4体型实测(现代男主)</button>
       <button class="tab-btn" data-view="compare">📊 4体型白模对比</button>
       <button class="tab-btn" data-view="inspector">🧭 单体型精检</button>
-      <button class="tab-btn" data-view="actions">🎭 14套通用动作</button>
+      <button class="tab-btn" data-view="actions">🎭 <span data-action-count></span>套通用动作</button>
     </div>
   </header>
 
   <main>
     <!-- Global Playback & Perspective Bar -->
-    <div class="toolbar-row">
+    <div class="toolbar-row" id="global-controls">
       <div class="group" id="persp-group">
         <span class="group-label">视角模式：</span>
         <button class="persp-btn active" data-persp="iso8">🔷 Isometric 等距 8向</button>
@@ -531,29 +563,47 @@
       <div class="cmp-grid" id="cmp-grid"></div>
     </section>
 
-    <!-- VIEW 3: 14 Clean-Room Universal Everyday Action Mannequins -->
-    <section id="view-actions" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:12px;">
-      <div class="toolbar-row" style="background:#26201c;">
-        <div class="group">
-          <span class="group-label">动作朝向试看（6套支持真4向）：</span>
-          <button class="active" data-actdir="0">↘ SE 东南</button>
-          <button data-actdir="1">↙ SW 西南</button>
-          <button data-actdir="2">↗ NE 东北(背)</button>
-          <button data-actdir="3">↖ NW 西北(背)</button>
-        </div>
-        <div style="font-size:11.5px;color:var(--muted);">
-          基于 Studio 64×64 等距白模体系 · 全部 14 套原创通用日常动作 · 一次画好全镇 NPC 通用复刻
-        </div>
+    <!-- VIEW 3: Action library with its own playback clock and layer controls -->
+    <section id="view-actions" class="hidden" inert style="width:100%;display:flex;flex-direction:column;gap:12px;">
+      <div class="toolbar-row">
+        <div class="group" id="act-filters" role="group" aria-label="筛选动作"></div>
+        <span class="act-sub">Studio 64×64 · 共 <span data-action-count></span> 套，<span id="four-dir-count"></span> 套四向<span class="act-scroll-note"> · 横滑选动作 →</span></span>
       </div>
       <div class="act-layout">
-        <div class="act-grid" id="act-grid"></div>
-        <div class="side-panel" style="width:100%;">
-          <h3 id="act-panel-title">动作详情</h3>
-          <div class="guide-box" id="act-panel-meta"></div>
-          <h3 style="margin-top:4px;">📐 NB3 20× 直出 ref2 姿卡</h3>
-          <div id="act-ref2-cap" style="font-size:11px;color:var(--muted);"></div>
-          <img id="act-ref2-img" class="card-preview" alt="Action ref2 pose card" />
-        </div>
+        <div class="act-grid" id="act-grid" role="group" aria-label="选择动作"></div>
+        <aside class="side-panel act-player" aria-label="动作预览">
+          <h3><span id="act-panel-title">动作详情</span><span class="pill" id="act-spec"></span></h3>
+          <div id="act-directions" role="group" aria-label="预览方向">
+            <button data-actdir="0">↘ SE</button><button data-actdir="1">↙ SW</button>
+            <button data-actdir="2">↗ NE</button><button data-actdir="3">↖ NW</button>
+          </div>
+          <div class="act-canvas-box">
+            <canvas id="act-focus" width="64" height="64" aria-label="当前动作放大预览"></canvas>
+            <span id="act-view-label" class="lbl"></span>
+          </div>
+          <div id="act-roles" class="group hidden" role="group" aria-label="双人预览">
+            <button data-actrole="pair">双人合拍</button><button data-actrole="A">仅角色 A</button><button data-actrole="B">仅角色 B</button>
+          </div>
+          <div id="act-status"><span id="act-frame"></span><span id="act-phase"></span></div>
+          <input id="act-scrub" aria-label="定位帧" type="range" min="1" max="4" value="1" step="1" />
+          <div class="act-transport">
+            <button id="act-prev" title="←">上一帧</button><button id="act-play" class="active" title="空格">暂停</button>
+            <button id="act-next" title="→">下一帧</button><button id="act-replay" title="R">重播</button>
+          </div>
+          <div class="group">
+            <button id="act-repeat" aria-pressed="false">反复试看</button>
+            <button id="act-speed">速度 1×</button>
+            <button id="act-props" class="hidden">道具</button>
+          </div>
+          <div id="act-events" class="group" role="group" aria-label="跳至关键帧"></div>
+          <details>
+            <summary>NB3 姿势卡与动作参数</summary>
+            <div class="guide-box" id="act-panel-meta"></div>
+            <div id="act-ref2-cap" class="act-sub"></div>
+            <a id="act-ref2-link" target="_blank" rel="noopener"><img id="act-ref2-img" class="card-preview" alt="NB3 姿势卡" /></a>
+            <a id="act-meta" target="_blank" rel="noopener">查看元数据</a>
+          </details>
+        </aside>
       </div>
     </section>
   </main>
@@ -608,10 +658,6 @@
       styleZoom: 3,
       tdSelectedIdx: 2,  // default to 64x64 Wuxia or switchable to 32/48/64
       tdAutoPatrol: true,
-      actDir: 0,
-      actSelectedIdx: 0,
-      actFrame: 0,
-      actTimer: 0,
     };
     const BGS = [['bg-paper', '暖宣纸'], ['bg-dark', '深墨底'], ['bg-magenta', 'NB3 品红底']];
     const SPEEDS = [0.5, 1.0, 1.5];
@@ -663,7 +709,6 @@
     const styleCharCtxs = [];
     const mtxCells = [];
     const tdCardCtxs = [];
-    const actCtxs = [];
     let sampleMeta = null;
     let stylesMeta = null;
     let matrixMeta = null;
@@ -887,52 +932,219 @@
       }
     }
 
+    const ACT_GROUPS = { all: '全部', combat: '战斗', hit: '受击', move: '移动', life: '生活', social: '互动', mood: '情绪', legacy: '原有' };
+    const ACT_DIRS = ['SE', 'SW', 'NE', 'NW'];
+    const ACT_MODES = { once: '单次回首帧', loop: '循环', hold: '末帧定格' };
+    const actView = { tiles: [], current: null, dir: 0, paused: false, repeat: false, speed: 1 };
+    const actEl = id => document.getElementById(`act-${id}`);
+    const actFocus = actEl('focus').getContext('2d');
+
+    function pressActionButton(button, pressed) {
+      button.classList.toggle('active', pressed);
+      button.setAttribute('aria-pressed', String(pressed));
+    }
+
     function buildActionsView() {
-      actGridEl.innerHTML = '';
-      actCtxs.length = 0;
-      const scopeName = { none: '无道具（防双道具冲突）', handheld: '手持小道具（安全）' };
-      actionsCatalog.actions.forEach((act, idx) => {
-        const card = document.createElement('div');
-        card.className = 'act-card' + (idx === st.actSelectedIdx ? ' active' : '');
-        card.innerHTML = `
-          <div class="act-canvas-box">
-            <span class="lbl">${act.dirs === 4 ? '真4向' : '2向'}</span>
-            <canvas width="64" height="64" style="width:112px;height:112px"></canvas>
-          </div>
-          <div class="act-title">${act.label}</div>
-          <div class="act-sub">
-            <span>${act.enLabel}</span>
-          </div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;">
-            <span class="pill ${act.dirs === 4 ? '' : 'sky'}">${act.dirs === 4 ? 'SE/SW/NE/NW' : 'SE/SW'}</span>
-            <span class="pill gold">${act.propScope === 'none' ? '无内置道具' : '手持道具'}</span>
-          </div>
-        `;
-        card.addEventListener('click', () => {
-          st.actSelectedIdx = idx;
-          actGridEl.querySelectorAll('.act-card').forEach((c, i) => c.classList.toggle('active', i === idx));
-          syncActionPanel();
-        });
-        actGridEl.appendChild(card);
-        actCtxs.push(card.querySelector('canvas').getContext('2d'));
-      });
+      const actions = actionsCatalog.actions.map(a => ({
+        frames: 4, fps: 5, playback: a.id === 'uni_pickup' ? 'once' : 'loop',
+        events: [], attachments: [], ...a, category: a.category || 'legacy',
+      }));
+      document.querySelectorAll('[data-action-count]').forEach(el => el.textContent = actions.length);
+      document.getElementById('four-dir-count').textContent = actions.filter(a => a.dirs === 4).length;
+      actEl('filters').replaceChildren();
+      actGridEl.replaceChildren();
+      actView.tiles = [];
+      for (const [key, label] of Object.entries(ACT_GROUPS)) {
+        const group = actions.filter(a => a.category === key);
+        const filter = document.createElement('button');
+        filter.textContent = `${label} ${key === 'all' ? actions.length : group.length}`;
+        filter.dataset.category = key;
+        filter.disabled = key !== 'all' && !group.length;
+        filter.addEventListener('click', () => filterActions(key));
+        actEl('filters').appendChild(filter);
+        for (const act of group) {
+          const button = document.createElement('button');
+          button.className = 'act-card';
+          button.innerHTML = '<span class="act-canvas-box"><canvas></canvas></span><span class="act-title"></span><span class="act-sub"></span>';
+          button.querySelector('.act-title').textContent = act.label;
+          button.querySelector('.act-sub').textContent = `${label} · ${act.dirs} 向 · ${act.frames} 帧 · ${act.fps} FPS`;
+          const tile = { act, button, ctx: button.querySelector('canvas').getContext('2d'), role: 'pair', props: true };
+          button.addEventListener('click', () => selectAction(tile));
+          actGridEl.appendChild(button);
+          actView.tiles.push(tile);
+        }
+      }
+      filterActions('all');
+      document.getElementById('view-actions').inert = !actView.current;
+    }
+
+    function filterActions(key) {
+      for (const b of actEl('filters').children) pressActionButton(b, b.dataset.category === key);
+      for (const tile of actView.tiles) {
+        tile.visible = key === 'all' || key === tile.act.category;
+        tile.button.classList.toggle('hidden', !tile.visible);
+        if (tile.visible) resetAction(tile);
+      }
+      actGridEl.scrollLeft = 0;
+      selectAction(actView.tiles.find(t => t.visible));
+    }
+
+    function resetAction(tile) {
+      tile.frame = 0;
+      tile.fraction = 0;
+      tile.ended = false;
+      tile.drawn = -1;
+    }
+
+    function selectAction(tile) {
+      if (!tile) return;
+      actView.current = tile;
+      actView.paused = false;
+      resetAction(tile);
+      actView.tiles.forEach(t => pressActionButton(t.button, t === tile));
+      actEl('events').replaceChildren();
+      for (const event of tile.act.events) {
+        const jump = document.createElement('button');
+        jump.textContent = `F${event.frame} · ${event.name}`;
+        jump.dataset.frame = event.frame;
+        jump.addEventListener('click', () => seekAction(event.frame - 1));
+        actEl('events').appendChild(jump);
+      }
       syncActionPanel();
     }
 
     function syncActionPanel() {
-      const act = actionsCatalog.actions[st.actSelectedIdx];
-      if (!act) return;
-      const useNE = act.dirs === 4 && st.actDir >= 2 && act.ref2CardNE;
-      const cardPath = useNE ? act.ref2CardNE : act.ref2CardSE;
-      document.getElementById('act-panel-title').textContent = `${act.label} (${act.id})`;
-      document.getElementById('act-panel-meta').innerHTML = `
-        <div><b>英文标识：</b>${act.enLabel}</div>
-        <div style="margin-top:4px;"><b>方向规格：</b>${act.dirs === 4 ? '真 4 向（东南/西南正面 + 东北/西北背面，支持长桌对坐）' : '2 向（东南/西南镜像）'}</div>
-        <div style="margin-top:4px;"><b>道具边界：</b>${act.propScope === 'none' ? '纯人体无道具（严防与场景家具重影）' : '轻量化手持物（茶杯/饭碗/点心）'}</div>
-        <div style="margin-top:4px;color:var(--muted);">用法：将下方 ref2 姿卡与任意角色设计参考图 ref1 一起输入 Nano Banana 3，即可零成本批量套用到全镇 NPC！</div>
-      `;
-      document.getElementById('act-ref2-cap').textContent = `${cardPath} (4帧 20× 整数放大)`;
-      document.getElementById('act-ref2-img').src = `../${cardPath}?${VER}`;
+      const tile = actView.current;
+      if (!tile) return;
+      const { act, role, props } = tile;
+      const row = actView.dir % act.dirs;
+      const source = row >= 2 ? 'NE' : 'SE';
+      const actor = role === 'B' ? act.partner : act;
+      const card = actor[`ref2Card${source}`];
+      const propNames = act.attachments.map(a => ({ rod: '鱼竿', can: '喷壶' }[a.kind] || a.kind)).join('、');
+      document.querySelectorAll('[data-actdir]').forEach(b => pressActionButton(b, +b.dataset.actdir === actView.dir));
+      document.querySelectorAll('[data-actrole]').forEach(b => pressActionButton(b, b.dataset.actrole === role));
+      actEl('roles').classList.toggle('hidden', !act.partner);
+      actEl('props').classList.toggle('hidden', !propNames || role === 'B');
+      actEl('props').textContent = `${propNames}：${props ? '开' : '关'}`;
+      pressActionButton(actEl('props'), props);
+      actEl('panel-title').textContent = act.label;
+      actEl('spec').textContent = `${act.fps} FPS · ${ACT_MODES[act.playback]}`;
+      const roleInfo = act.partner ? ` · ${role === 'pair' ? 'A+B' : role}` : '';
+      actEl('view-label').textContent = `${ACT_DIRS[row]}${row !== actView.dir ? ' · 仅正面两向' : ''}${roleInfo}`;
+      actEl('scrub').max = act.frames;
+      const roleID = role === 'B' ? 'B' : 'A';
+      const grid = act.layout ? `${act.layout.replace('x','×')}（列×行）` : '单排 4 帧，20×';
+      const propInfo = propNames || (act.propScope === 'handheld' ? '内置手持物' : '无内置道具');
+      actEl('panel-meta').textContent = `${act.enLabel} · ${act.id} · ${act.dirs} 向 · ${propInfo} · ${grid}` +
+        (act.pivot ? ` · 基点 (${act.pivot.join(', ')})` : '') +
+        `\n提取：--archetype studio_64 --layout action${act.category === 'legacy' ? '' : ` --action-id ${act.id} --role ${roleID}`}`;
+      actEl('ref2-cap').textContent = `${act.partner ? `角色 ${roleID} · ` : ''}${source} ${row % 2 ? '镜像源' : '姿势卡'} · ${card}`;
+      actEl('ref2-link').href = `../${card}`;
+      actEl('ref2-img').src = `../${card}?${VER}`;
+      actEl('meta').classList.toggle('hidden', !act.meta);
+      if (act.meta) actEl('meta').href = `../${act.meta}`;
+      tile.drawn = -1;
+      syncActionStatus();
+    }
+
+    function syncActionStatus() {
+      const { act, frame, ended } = actView.current;
+      const playing = !actView.paused && !ended;
+      actEl('frame').textContent = `第 ${frame + 1} / ${act.frames} 帧`;
+      actEl('scrub').value = frame + 1;
+      actEl('phase').textContent = ended ? (act.playback === 'hold' ? '末帧定格' : '已回首帧') :
+        !playing ? '已暂停' : actView.repeat ? '反复试看中' : '播放中';
+      actEl('play').textContent = playing ? '暂停' : '播放';
+      actEl('play').classList.toggle('active', playing);
+      for (const b of actEl('events').children) pressActionButton(b, +b.dataset.frame === frame + 1);
+    }
+
+    function seekAction(frame) {
+      const tile = actView.current;
+      actView.paused = true;
+      resetAction(tile);
+      tile.frame = (frame + tile.act.frames) % tile.act.frames;
+      syncActionStatus();
+    }
+
+    function advanceAction(tile, dt) {
+      if (actView.paused || tile.ended) return;
+      const { fps, frames, playback } = tile.act;
+      tile.fraction += dt * fps * actView.speed;
+      const steps = Math.floor(tile.fraction + 1e-9);
+      if (!steps) return;
+      tile.fraction -= steps;
+      tile.frame += steps;
+      if (tile.frame >= frames) {
+        if (actView.repeat || playback === 'loop') tile.frame %= frames;
+        else {
+          tile.frame = playback === 'hold' ? frames - 1 : 0;
+          tile.ended = true;
+        }
+      }
+      if (tile === actView.current) syncActionStatus();
+    }
+
+    function paintAction(tile) {
+      const { ctx, act, role, props, frame } = tile;
+      const row = actView.dir % act.dirs;
+      const dir = ACT_DIRS[row];
+      const pair = act.partner && role === 'pair';
+      const offsets = pair ? act.partner.offsets[dir] : [];
+      // Use the union over the entire clip, not the current frame: the camera never follows B.
+      const xs = offsets.map(p => p[0]), ys = offsets.map(p => p[1]);
+      const x = -Math.min(0, ...xs), y = -Math.min(0, ...ys);
+      const w = 64 + x + Math.max(0, ...xs), h = 64 + y + Math.max(0, ...ys);
+      const layers = [];
+      if (role !== 'B') {
+        layers.push([act.skeleton, x, y]);
+        if (props) act.attachments.forEach(a => layers.push([a.sheet, x, y]));
+      }
+      if (pair || role === 'B') {
+        const [dx, dy] = offsets[frame] || [0, 0];
+        const b = [act.partner.skeleton, x + dx, y + dy];
+        if (act.partner.behind[dir]) layers.unshift(b);
+        else layers.push(b);
+      }
+      const images = layers.map(([path]) => getActionImg(path));
+      const focused = tile === actView.current;
+      if (!images.every(im => im.complete && im.naturalWidth)) {
+        if (focused) {
+          actFocus.clearRect(0, 0, actFocus.canvas.width, actFocus.canvas.height);
+          actEl('phase').textContent = images.some(im => im.complete && !im.naturalWidth) ? '图片加载失败' : '载入中…';
+        }
+        return;
+      }
+      const prepare = (target, zoom) => {
+        const canvas = target.canvas;
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        canvas.style.width = `${w * zoom}px`;
+        canvas.style.height = `${h * zoom}px`;
+        target.imageSmoothingEnabled = false;
+        target.clearRect(0, 0, w, h);
+      };
+      prepare(ctx, Math.max(1, Math.floor(128 / Math.max(w, h))));
+      // B's row is already paired with A. No additional mirroring or direction swap.
+      layers.forEach(([, dx, dy], i) => ctx.drawImage(images[i], frame * 64, row * 64, 64, 64, dx, dy, 64, 64));
+      if (focused) {
+        prepare(actFocus, Math.max(1, Math.floor(192 / h)));
+        actFocus.drawImage(ctx.canvas, 0, 0);
+        if (tile.drawn < 0) syncActionStatus();
+      }
+      tile.drawn = frame;
+    }
+
+    function tickActions(dt) {
+      for (const tile of actView.tiles) {
+        if (!tile.visible) continue;
+        // Start each clip when all its sheets have loaded, even over a slow connection.
+        if (tile.drawn >= 0) advanceAction(tile, dt);
+        if (tile.frame !== tile.drawn) paintAction(tile);
+      }
     }
 
     function buildSamplesWall() {
@@ -1262,6 +1474,7 @@
     // Wire UI Events
     function syncTopControlsVisibility() {
       const hideLoc = st.view === 'starters' || st.view === 'actions' || st.view === 'samples' || st.view === 'styles' || st.view === 'matrix' || st.view === 'topdown4';
+      document.getElementById('global-controls').classList.toggle('hidden', st.view === 'actions');
       document.getElementById('persp-group').classList.toggle('hidden', hideLoc);
       document.getElementById('cycle-group').classList.toggle('hidden', hideLoc);
     }
@@ -1475,14 +1688,62 @@
     });
     document.querySelectorAll('[data-actdir]').forEach(b => {
       b.addEventListener('click', () => {
-        st.actDir = parseInt(b.dataset.actdir, 10);
-        document.querySelectorAll('[data-actdir]').forEach(x => x.classList.toggle('active', x === b));
+        actView.dir = +b.dataset.actdir;
+        actView.tiles.forEach(tile => tile.drawn = -1);
         syncActionPanel();
       });
+    });
+    document.querySelectorAll('[data-actrole]').forEach(b => {
+      b.addEventListener('click', () => {
+        actView.current.role = b.dataset.actrole;
+        syncActionPanel();
+      });
+    });
+    actEl('props').addEventListener('click', () => {
+      actView.current.props = !actView.current.props;
+      syncActionPanel();
+    });
+    actEl('prev').addEventListener('click', () => seekAction(actView.current.frame - 1));
+    actEl('next').addEventListener('click', () => seekAction(actView.current.frame + 1));
+    actEl('scrub').addEventListener('input', e => seekAction(+e.target.value - 1));
+    actEl('play').addEventListener('click', () => {
+      if (actView.current.ended) {
+        resetAction(actView.current);
+        actView.paused = false;
+      } else actView.paused = !actView.paused;
+      syncActionStatus();
+    });
+    actEl('replay').addEventListener('click', () => {
+      resetAction(actView.current);
+      actView.paused = false;
+      syncActionStatus();
+    });
+    actEl('repeat').addEventListener('click', () => {
+      actView.repeat = !actView.repeat;
+      if (actView.repeat) {
+        actView.tiles.forEach(tile => { if (tile.ended) resetAction(tile); });
+        actView.paused = false;
+      }
+      pressActionButton(actEl('repeat'), actView.repeat);
+      syncActionStatus();
+    });
+    actEl('speed').addEventListener('click', () => {
+      const speeds = [1, 0.5, 0.25, 2];
+      actView.speed = speeds[(speeds.indexOf(actView.speed) + 1) % speeds.length];
+      actEl('speed').textContent = `速度 ${actView.speed}×`;
     });
 
     window.addEventListener('keydown', e => {
       const kl = e.key.toLowerCase();
+      if (st.view === 'actions') {
+        if (!actView.current || e.altKey || e.ctrlKey || e.metaKey) return;
+        const control = { ' ': 'play', arrowleft: 'prev', arrowright: 'next', r: 'replay' }[kl];
+        if (control) {
+          e.preventDefault();
+          actEl(control).click();
+        }
+        return;
+      }
       if (st.view === 'topdown4' && ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(kl)) {
         e.preventDefault();
         keysDown[kl] = true;
@@ -1502,7 +1763,7 @@
     async function init() {
       const [c1, c2, c3, c4, c5, c6, c7] = await Promise.all([
         fetch(`../mannequins/MANNEQUIN_CATALOG.json?${VER}`).then(r => r.json()),
-        fetch(`../mannequins/actions/ACTIONS_CATALOG.json?${VER}`).then(r => r.json()),
+        fetch(`../mannequins/actions/ACTIONS_CATALOG.json?${VER}`, { cache: 'no-cache' }).then(r => r.json()),
         fetch(`../samples/modern_boy/SAMPLE_META.json?${VER}`).then(r => r.json()),
         fetch(`../samples/styles/STYLES_META.json?${VER}`).then(r => r.json()),
         fetch(`../samples/matrix/MATRIX_META.json?${VER}`).then(r => r.json()),
@@ -1531,7 +1792,8 @@
 
       let last = performance.now();
       function tick(now) {
-        const dt = Math.min(0.05, (now - last) / 1000);
+        const elapsed = (now - last) / 1000;
+        const dt = Math.min(0.05, elapsed);
         last = now;
         const baseDur = st.kind === 'run' ? 0.068 : (st.kind === 'walk' ? 0.095 : 0.14);
         if (st.playing) {
@@ -1539,11 +1801,6 @@
           if (st.timer >= baseDur / st.speed) {
             st.timer -= baseDur / st.speed;
             st.frame = (st.frame + 1) % 8;
-          }
-          st.actTimer += dt;
-          if (st.actTimer >= 0.20 / st.speed) {
-            st.actTimer -= 0.20 / st.speed;
-            st.actFrame = (st.actFrame + 1) % 4;
           }
         }
 
@@ -1659,17 +1916,7 @@
             drawMannequinCell(cmpCtxs[aid], aid, st.persp, st.kind, st.cmpDirRow, st.frame, true);
           }
         } else if (st.view === 'actions') {
-          actionsCatalog.actions.forEach((act, idx) => {
-            const ctx = actCtxs[idx];
-            if (!ctx) return;
-            ctx.clearRect(0, 0, 64, 64);
-            ctx.imageSmoothingEnabled = false;
-            const im = getActionImg(act.skeleton);
-            if (im && im.complete && im.naturalWidth > 0) {
-              const row = act.dirs === 4 ? st.actDir : (st.actDir % 2);
-              ctx.drawImage(im, (st.actFrame % 4) * 64, row * 64, 64, 64, 0, 0, 64, 64);
-            }
-          });
+          tickActions(elapsed);
         }
         requestAnimationFrame(tick);
       }

@@ -163,6 +163,1076 @@
       "skeleton": "mannequins/actions/uni_clap_cheer_skeleton.png",
       "ref2CardSE": "mannequins/actions/cards/ref2_uni_clap_cheer.png",
       "ref2CardNE": "mannequins/actions/cards/ref2_uni_clap_cheer_NE.png"
+    },
+    {
+      "id": "uni_pickup",
+      "label": "🧺 弯腰拾取",
+      "enLabel": "Bend & Pick Up",
+      "cat": "interact",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "skeleton": "mannequins/actions/uni_pickup_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_pickup.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_pickup_NE.png"
+    },
+    {
+      "id": "uni_attack",
+      "label": "普攻",
+      "enLabel": "Quick Strike",
+      "cat": "combat",
+      "category": "combat",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 6,
+      "fps": 10,
+      "playback": "once",
+      "layout": "3x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "strike"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_attack_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_attack.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_attack_NE.png",
+      "meta": "mannequins/actions/meta/uni_attack.json"
+    },
+    {
+      "id": "uni_combo",
+      "label": "连击",
+      "enLabel": "Three Beats",
+      "cat": "combat",
+      "category": "combat",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 12,
+      "fps": 10,
+      "playback": "once",
+      "layout": "4x3",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 3,
+          "name": "beat_1"
+        },
+        {
+          "frame": 7,
+          "name": "beat_2"
+        },
+        {
+          "frame": 10,
+          "name": "beat_3"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_combo_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_combo.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_combo_NE.png",
+      "meta": "mannequins/actions/meta/uni_combo.json"
+    },
+    {
+      "id": "uni_cast",
+      "label": "施法",
+      "enLabel": "Channel Magic",
+      "cat": "combat",
+      "category": "combat",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 10,
+      "playback": "once",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 6,
+          "name": "release"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_cast_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_cast.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_cast_NE.png",
+      "meta": "mannequins/actions/meta/uni_cast.json"
+    },
+    {
+      "id": "uni_guard",
+      "label": "防御",
+      "enLabel": "Brace",
+      "cat": "combat",
+      "category": "combat",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 4,
+      "fps": 10,
+      "playback": "hold",
+      "layout": "2x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "brace"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_guard_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_guard.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_guard_NE.png",
+      "meta": "mannequins/actions/meta/uni_guard.json"
+    },
+    {
+      "id": "uni_hurt",
+      "label": "受伤",
+      "enLabel": "Flinch",
+      "cat": "hit",
+      "category": "hit",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 4,
+      "fps": 10,
+      "playback": "once",
+      "layout": "2x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "name": "react"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_hurt_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_hurt.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_hurt_NE.png",
+      "meta": "mannequins/actions/meta/uni_hurt.json"
+    },
+    {
+      "id": "uni_knockback",
+      "label": "击退",
+      "enLabel": "Recoil",
+      "cat": "hit",
+      "category": "hit",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 6,
+      "fps": 10,
+      "playback": "once",
+      "layout": "3x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 3,
+          "name": "air"
+        },
+        {
+          "frame": 5,
+          "name": "land"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_knockback_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_knockback.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_knockback_NE.png",
+      "meta": "mannequins/actions/meta/uni_knockback.json"
+    },
+    {
+      "id": "uni_knockdown",
+      "label": "倒地",
+      "enLabel": "Fall to Knees",
+      "cat": "hit",
+      "category": "hit",
+      "heightMode": "lie",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 10,
+      "playback": "hold",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 7,
+          "name": "support"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_knockdown_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_knockdown.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_knockdown_NE.png",
+      "meta": "mannequins/actions/meta/uni_knockdown.json"
+    },
+    {
+      "id": "uni_death",
+      "label": "死亡",
+      "enLabel": "Collapse",
+      "cat": "hit",
+      "category": "hit",
+      "heightMode": "lie",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 12,
+      "fps": 10,
+      "playback": "hold",
+      "layout": "4x3",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 10,
+          "name": "ground"
+        },
+        {
+          "frame": 12,
+          "name": "still"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_death_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_death.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_death_NE.png",
+      "meta": "mannequins/actions/meta/uni_death.json"
+    },
+    {
+      "id": "uni_roll",
+      "label": "翻滚",
+      "enLabel": "Forward Roll",
+      "cat": "move",
+      "category": "move",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 10,
+      "playback": "once",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "inverted"
+        },
+        {
+          "frame": 7,
+          "name": "land"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_roll_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_roll.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_roll_NE.png",
+      "meta": "mannequins/actions/meta/uni_roll.json"
+    },
+    {
+      "id": "uni_dodge",
+      "label": "闪避",
+      "enLabel": "Side Step",
+      "cat": "move",
+      "category": "move",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 6,
+      "fps": 10,
+      "playback": "once",
+      "layout": "3x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "sidestep"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_dodge_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_dodge.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_dodge_NE.png",
+      "meta": "mannequins/actions/meta/uni_dodge.json"
+    },
+    {
+      "id": "uni_dash",
+      "label": "冲刺",
+      "enLabel": "Dash",
+      "cat": "move",
+      "category": "move",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 6,
+      "fps": 10,
+      "playback": "once",
+      "layout": "3x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "name": "start"
+        },
+        {
+          "frame": 5,
+          "name": "brake"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_dash_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_dash.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_dash_NE.png",
+      "meta": "mannequins/actions/meta/uni_dash.json"
+    },
+    {
+      "id": "uni_jump",
+      "label": "跳跃",
+      "enLabel": "Jump",
+      "cat": "move",
+      "category": "move",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 10,
+      "playback": "once",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 3,
+          "name": "lift"
+        },
+        {
+          "frame": 5,
+          "name": "apex"
+        },
+        {
+          "frame": 7,
+          "name": "land"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_jump_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_jump.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_jump_NE.png",
+      "meta": "mannequins/actions/meta/uni_jump.json"
+    },
+    {
+      "id": "uni_fish",
+      "label": "钓鱼",
+      "enLabel": "Fishing",
+      "cat": "life",
+      "category": "life",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 12,
+      "fps": 6,
+      "playback": "once",
+      "layout": "4x3",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "cast_line"
+        },
+        {
+          "frame": 10,
+          "name": "reel_in"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_fish_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_fish.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_fish_NE.png",
+      "meta": "mannequins/actions/meta/uni_fish.json",
+      "attachments": [
+        {
+          "kind": "rod",
+          "hand": "right",
+          "sheet": "mannequins/actions/layers/uni_fish_rod.png"
+        }
+      ]
+    },
+    {
+      "id": "uni_gather",
+      "label": "采集",
+      "enLabel": "Gather",
+      "cat": "life",
+      "category": "life",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 6,
+      "fps": 6,
+      "playback": "once",
+      "layout": "3x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "pluck"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_gather_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_gather.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_gather_NE.png",
+      "meta": "mannequins/actions/meta/uni_gather.json"
+    },
+    {
+      "id": "uni_water",
+      "label": "浇水",
+      "enLabel": "Water Plants",
+      "cat": "life",
+      "category": "life",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 6,
+      "playback": "once",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "pour"
+        },
+        {
+          "frame": 5,
+          "name": "pour"
+        },
+        {
+          "frame": 6,
+          "name": "pour"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_water_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_water.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_water_NE.png",
+      "meta": "mannequins/actions/meta/uni_water.json",
+      "attachments": [
+        {
+          "kind": "can",
+          "hand": "right",
+          "sheet": "mannequins/actions/layers/uni_water_can.png"
+        }
+      ]
+    },
+    {
+      "id": "uni_plant",
+      "label": "种植",
+      "enLabel": "Sow Seeds",
+      "cat": "life",
+      "category": "life",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 6,
+      "fps": 6,
+      "playback": "once",
+      "layout": "3x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "sow"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_plant_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_plant.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_plant_NE.png",
+      "meta": "mannequins/actions/meta/uni_plant.json"
+    },
+    {
+      "id": "uni_hug",
+      "label": "拥抱",
+      "enLabel": "Embrace",
+      "cat": "social",
+      "category": "social",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 6,
+      "playback": "once",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "contact"
+        },
+        {
+          "frame": 5,
+          "name": "contact"
+        },
+        {
+          "frame": 6,
+          "name": "contact"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_hug_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_hug.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_hug_NE.png",
+      "meta": "mannequins/actions/meta/uni_hug.json",
+      "partner": {
+        "skeleton": "mannequins/actions/uni_hug_B_skeleton.png",
+        "ref2CardSE": "mannequins/actions/cards/ref2_uni_hug_B.png",
+        "ref2CardNE": "mannequins/actions/cards/ref2_uni_hug_B_NE.png",
+        "contacts": [
+          {
+            "frame": 4,
+            "a": "right",
+            "b": "left"
+          },
+          {
+            "frame": 5,
+            "a": "right",
+            "b": "left"
+          },
+          {
+            "frame": 6,
+            "a": "right",
+            "b": "left"
+          }
+        ],
+        "offsets": {
+          "SE": [
+            [
+              10,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              10,
+              4
+            ]
+          ],
+          "SW": [
+            [
+              -10,
+              4
+            ],
+            [
+              -10,
+              4
+            ],
+            [
+              -10,
+              4
+            ],
+            [
+              -10,
+              4
+            ],
+            [
+              -10,
+              4
+            ],
+            [
+              -10,
+              4
+            ],
+            [
+              -10,
+              4
+            ],
+            [
+              -10,
+              4
+            ]
+          ],
+          "NE": [
+            [
+              10,
+              -4
+            ],
+            [
+              10,
+              -4
+            ],
+            [
+              10,
+              -4
+            ],
+            [
+              10,
+              -4
+            ],
+            [
+              10,
+              -4
+            ],
+            [
+              10,
+              -4
+            ],
+            [
+              10,
+              -4
+            ],
+            [
+              10,
+              -4
+            ]
+          ],
+          "NW": [
+            [
+              -10,
+              -4
+            ],
+            [
+              -10,
+              -4
+            ],
+            [
+              -10,
+              -4
+            ],
+            [
+              -10,
+              -4
+            ],
+            [
+              -10,
+              -4
+            ],
+            [
+              -10,
+              -4
+            ],
+            [
+              -10,
+              -4
+            ],
+            [
+              -10,
+              -4
+            ]
+          ]
+        },
+        "behind": {
+          "SE": false,
+          "SW": false,
+          "NE": true,
+          "NW": true
+        }
+      }
+    },
+    {
+      "id": "uni_hold_hands",
+      "label": "牵手",
+      "enLabel": "Hold Hands",
+      "cat": "social",
+      "category": "social",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 6,
+      "fps": 6,
+      "playback": "hold",
+      "layout": "3x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "contact"
+        },
+        {
+          "frame": 5,
+          "name": "contact"
+        },
+        {
+          "frame": 6,
+          "name": "contact"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_hold_hands_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_hold_hands.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_hold_hands_NE.png",
+      "meta": "mannequins/actions/meta/uni_hold_hands.json",
+      "partner": {
+        "skeleton": "mannequins/actions/uni_hold_hands_B_skeleton.png",
+        "ref2CardSE": "mannequins/actions/cards/ref2_uni_hold_hands_B.png",
+        "ref2CardNE": "mannequins/actions/cards/ref2_uni_hold_hands_B_NE.png",
+        "contacts": [
+          {
+            "frame": 4,
+            "a": "right",
+            "b": "left"
+          },
+          {
+            "frame": 5,
+            "a": "right",
+            "b": "left"
+          },
+          {
+            "frame": 6,
+            "a": "right",
+            "b": "left"
+          }
+        ],
+        "offsets": {
+          "SE": [
+            [
+              16,
+              7
+            ],
+            [
+              16,
+              7
+            ],
+            [
+              16,
+              7
+            ],
+            [
+              16,
+              7
+            ],
+            [
+              16,
+              7
+            ],
+            [
+              16,
+              7
+            ]
+          ],
+          "SW": [
+            [
+              -16,
+              7
+            ],
+            [
+              -16,
+              7
+            ],
+            [
+              -16,
+              7
+            ],
+            [
+              -16,
+              7
+            ],
+            [
+              -16,
+              7
+            ],
+            [
+              -16,
+              7
+            ]
+          ],
+          "NE": [
+            [
+              16,
+              -7
+            ],
+            [
+              16,
+              -7
+            ],
+            [
+              16,
+              -7
+            ],
+            [
+              16,
+              -7
+            ],
+            [
+              16,
+              -7
+            ],
+            [
+              16,
+              -7
+            ]
+          ],
+          "NW": [
+            [
+              -16,
+              -7
+            ],
+            [
+              -16,
+              -7
+            ],
+            [
+              -16,
+              -7
+            ],
+            [
+              -16,
+              -7
+            ],
+            [
+              -16,
+              -7
+            ],
+            [
+              -16,
+              -7
+            ]
+          ]
+        },
+        "behind": {
+          "SE": false,
+          "SW": false,
+          "NE": true,
+          "NW": true
+        }
+      }
+    },
+    {
+      "id": "uni_dance",
+      "label": "跳舞",
+      "enLabel": "Dance",
+      "cat": "social",
+      "category": "social",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 12,
+      "fps": 6,
+      "playback": "loop",
+      "layout": "4x3",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 3,
+          "name": "beat"
+        },
+        {
+          "frame": 9,
+          "name": "beat"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_dance_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_dance.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_dance_NE.png",
+      "meta": "mannequins/actions/meta/uni_dance.json"
+    },
+    {
+      "id": "uni_sit",
+      "label": "坐下",
+      "enLabel": "Sit Down",
+      "cat": "social",
+      "category": "social",
+      "heightMode": "sit",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 6,
+      "fps": 6,
+      "playback": "hold",
+      "layout": "3x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 5,
+          "name": "seated"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_sit_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_sit.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_sit_NE.png",
+      "meta": "mannequins/actions/meta/uni_sit.json"
+    },
+    {
+      "id": "uni_cry",
+      "label": "哭泣",
+      "enLabel": "Sob",
+      "cat": "mood",
+      "category": "mood",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 6,
+      "playback": "loop",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 3,
+          "name": "sob"
+        },
+        {
+          "frame": 7,
+          "name": "sob"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_cry_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_cry.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_cry_NE.png",
+      "meta": "mannequins/actions/meta/uni_cry.json"
+    },
+    {
+      "id": "uni_angry",
+      "label": "生气",
+      "enLabel": "Stomp",
+      "cat": "mood",
+      "category": "mood",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 6,
+      "fps": 6,
+      "playback": "once",
+      "layout": "3x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "stomp"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_angry_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_angry.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_angry_NE.png",
+      "meta": "mannequins/actions/meta/uni_angry.json"
+    },
+    {
+      "id": "uni_shy",
+      "label": "害羞",
+      "enLabel": "Hide Face",
+      "cat": "mood",
+      "category": "mood",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 6,
+      "fps": 6,
+      "playback": "once",
+      "layout": "3x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "name": "hide"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_shy_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_shy.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_shy_NE.png",
+      "meta": "mannequins/actions/meta/uni_shy.json"
+    },
+    {
+      "id": "uni_laugh",
+      "label": "大笑",
+      "enLabel": "Belly Laugh",
+      "cat": "mood",
+      "category": "mood",
+      "heightMode": "stand",
+      "dirs": 4,
+      "propScope": "none",
+      "frames": 8,
+      "fps": 6,
+      "playback": "loop",
+      "layout": "4x2",
+      "pivot": [
+        32,
+        50
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "name": "laugh"
+        },
+        {
+          "frame": 6,
+          "name": "laugh"
+        }
+      ],
+      "skeleton": "mannequins/actions/uni_laugh_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_laugh.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_uni_laugh_NE.png",
+      "meta": "mannequins/actions/meta/uni_laugh.json"
     }
   ]
 }
