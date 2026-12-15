@@ -1,6 +1,23 @@
 # 🎨 Nano Banana 3 Pixel Character Craft **V2** (`nb3-pixel-character-craft`)
 
-> **工作区扩展：39 套动作白模**。保留原有 15 套，新增 [六类 24 套四向动作与验收清单](./ACTION_CHECKLIST.md)。包含 720 个主角色方向帧、56 个搭档方向帧、鱼竿与喷壶独立图层。无需联网即可生成和检验白模；不是已经上色的角色。
+## 更多的动作模板
+
+本扩展版在原版 14 套日常动作的基础上，新增了 [弯腰拾取](./mannequins/actions/uni_pickup_skeleton.png) 和下表中的 **6 类 24 套四向动作**，动作白模库共 **39 套**。
+
+| 动作库 | 新增动作 | 四向预览 |
+|---|---|---|
+| 战斗 | 普攻、连击、施法、防御 | [战斗动图](./samples/action_reviews/combat.gif) |
+| 受击 | 受伤、击退、倒地、死亡 | [受击动图](./samples/action_reviews/hit.gif) |
+| 移动 | 翻滚、闪避、冲刺、跳跃 | [移动动图](./samples/action_reviews/move.gif) |
+| 生活 | 钓鱼、采集、浇水、种植 | [生活动图](./samples/action_reviews/life.gif) |
+| 互动 | 拥抱、牵手、跳舞、坐下 | [互动动图](./samples/action_reviews/social.gif) |
+| 情绪 | 哭泣、生气、害羞、大笑 | [情绪动图](./samples/action_reviews/mood.gif) |
+
+这 24 套模板均为 `studio_64` 像素白模，单格 **64×64**，每个方向 4、6、8 或 12 帧，共 720 帧主角色动画。拥抱和牵手另附 56 帧搭档动画，可分别替换两名角色；鱼竿和喷壶可作为独立图层使用。
+
+白模可离线生成和检验。打开 [扩充动作清单](./ACTION_CHECKLIST.md) 可逐项查看白模、帧率、关键帧和挂点；要换成自己的角色，请参阅 [角色换装指南](./references/prompt-templates.md)。
+
+---
 
 > **V2 (`v2.0.0`) — Now Supporting 3 Camera Perspectives: Isometric 8-Dir (`iso8`) · Top-Down 4-Dir (`topdown4`) · 🆕 2D Side-Scroller Chibi (`side2`, MapleStory Style)!**  
 > **Pick a Studio Style Starter → Restyle into Your Character in Nano Banana 3 → Stamp onto 100% Clean-Room CC0 2-Bone IK Mannequins → Native-Pitch Extract & Auto-Mirror into a Game-Ready Sprite Sheet for Godot 4 / Unity / Phaser 3 / RPG Maker.**  
