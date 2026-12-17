@@ -44,6 +44,19 @@ OVER, FACE, CENTRE = (6,7,7), (4,4,7), (1,-2,6)
 TUCK = (5,-6,5)
 
 
+def stride(hip, lean, nod, twist, shift, step, right=DOWN, left=DOWN):
+    """One support foot, one travelling foot. The camera never follows the hips."""
+    return P(right, left, hip, lean, nod, twist, forward=shift,
+             rf=(-4,0,5,0), lf=(step[0],step[1],5,step[2]))
+
+
+SET, AIR, WIDE, RETURN = (3,0,0), (5,1,-.8), (10,0,0), (6,1,-.8)
+STAR_READY = stride(15,5,0,9,0,SET, (6,-6,7), (8,-8,-3))
+TILL_READY = stride(15,9,10,0,0,SET)
+CROP_READY = stride(15,7,8,8,0,SET, (6,-8,6), DOWN)
+WOOD_READY = stride(15,5,3,0,0,SET)
+
+
 CLIPS = {
     'uni_attack': Clip('combat', '普攻', 'Quick Strike', ((4,'strike'),), (
         REST, P(READY, READY, 15, 6), P(READY, (10,-3,-7), 13, -9, 8, 24),
@@ -207,26 +220,29 @@ CLIPS = {
     # The held collection uses clean body cards. All colour, opening states and
     # one-shot flourishes are authored separately in held_layers.py.
     'uni_star_arc': Clip('held', '挥剑攻击·星弧', 'Star Arc', ((4,'flare'),(5,'spark')), (
-        P((6,-7,6),DOWN), P((10,-3,-1),READY,15,-3,-5,-15),
-        P((12,3,-2),CENTRE,14,-7,-8,-25), P((7,4,9),BACK,14,5,-6,16),
-        P((0,-2,12),BACK,13,16,0,29), P((-2,-6,9),SPREAD,13,17,4,20),
-        P((2,-7,8), (10,-8,-1),14,10,4,10), P((6,-7,6),DOWN,15,3)),prop='aura'),
+        STAR_READY,
+        stride(14,-9,4,-19,-2,SET, (11,5,-1), (6,-3,11)),
+        stride(15,-19,5,-30,-2,AIR, (10,10,-4), (7,1,13)),
+        stride(13,9,-8,12,2,WIDE, (3,7,10), (10,-5,-9)),
+        stride(11,34,-3,39,5,WIDE, (1,-5,13), (0,2,-15)),
+        stride(10,39,1,43,5,WIDE, (0,-9,10), (0,4,-15)),
+        stride(13,21,1,25,2,RETURN, (3,-8,9), BACK), STAR_READY),prop='aura'),
     'uni_hoe': Clip('held', '锄头翻土', 'Till Soil', ((5,'soil'),(6,'pull')), (
-        P((2,-7,4),(1,-5,9),15,5,12), P((2,-6,4),(1,-2,8),14,1,8),
-        P((2,-3,4),(1,3,6),15,-6,1), P((2,-4,4),(1,-2,9),14,11,8),
-        P((1,-5,5),(1,-9,8),11,35,9,forward=-1),
-        P((1,-6,4),(1,-10,7),10,29,17,forward=-2),
-        P((2,-6,3),(1,-9,7),12,22,16,forward=-2), P((2,-7,4),(1,-6,9),15,8,10)),prop='hoe'),
+        TILL_READY, stride(14,-4,10,-9,-2,SET), stride(15,-16,8,-14,-2,AIR),
+        stride(13,13,6,5,2,WIDE), stride(10,48,11,12,4,WIDE),
+        stride(9,47,15,8,1,WIDE), stride(12,27,14,1,-1,RETURN), TILL_READY),prop='hoe'),
     'uni_harvest': Clip('held', '镰刀收割', 'Harvest', ((5,'harvest'),), (
-        P((7,-8,4),DOWN,15,4,10), P((11,-7,2),READY,13,12,9,-12),
-        P((13,-6,1),REACH,11,25,14,-18), P((9,-8,6), (9,-3,7),10,32,12,-6),
-        P((4,-9,8), (10,-5,6),9,39,9,12), P((-1,-8,7),CENTRE,10,31,9,23),
-        P((2,-7,8),TUCK,12,19,13,11), P((7,-9,5),DOWN,14,8,10)),prop='sickle'),
+        CROP_READY,
+        stride(13,3,16,-22,-3,AIR, (15,-4,-4), (7,-2,12)),
+        stride(10,23,13,-38,-1,WIDE, (13,-5,-10), (6,-3,15)),
+        stride(8,45,10,0,3,WIDE, (7,-9,4), (6,-5,8)),
+        stride(8,53,9,33,5,WIDE, (4,-10,10), (1,-1,-14)),
+        stride(9,43,8,57,4,WIDE, (0,-7,12), (0,1,-15)),
+        stride(12,24,9,33,2,RETURN, (-2,-7,8), BACK), CROP_READY),prop='sickle'),
     'uni_chop_tree': Clip('held', '斧头砍树', 'Chop Wood', ((5,'wood'),), (
-        P((2,-7,4),(1,-3,8),15,4), P((3,-6,3),(0,-1,7),14,0,-4,-7),
-        P((3,-3,2),(0,3,4),15,-9,-7,-18), P((2,-2,3),(0,2,8),15,4,0,5),
-        P((1,-4,5),(1,-5,10),14,18,4,9,forward=1), P((1,-5,5),(1,-6,10),13,17,5,8,forward=1),
-        P((2,-6,3),(1,-5,8),14,10,4), P((2,-7,4),(1,-4,8),15,4)),prop='axe'),
+        WOOD_READY, stride(14,-8,4,-24,-2,SET), stride(14,-20,8,-39,-3,AIR),
+        stride(13,0,5,-12,2,WIDE), stride(12,23,2,25,4,WIDE),
+        stride(11,27,4,29,4,WIDE), stride(13,14,4,14,1,RETURN), WOOD_READY),prop='axe'),
     'uni_open_pack': Clip('held', '打开背包', 'Open Backpack', ((4,'bring_forward'),(7,'open')), (
         REST, P((8,0,-5),TUCK,15,5,4,-18), P((11,-4,-3),READY,14,9,13,-15),
         P((7,-6,6),(3,-6,7),14,9,17,-8), P((5,-5,8),(5,-5,8),14,11,18),
@@ -239,8 +255,11 @@ CLIPS = {
         P((12,-3,9),(12,-3,9),16,5,16,cheek=1),
         P((12,-4,9),(12,-4,9),16,7,20,cheek=-1)), 'hold', prop='map'),
     'uni_star_sweep': Clip('held', '横扫普攻·星弧', 'Star Sweep', ((4,'sweep'),(5,'spark')), (
-        P((6,-7,6),DOWN), P((11,-4,0),READY,15,1,0,-22,-1),
-        P((16,-2,0),CENTRE,14,2,3,-39,-2), P((10,-2,9),TUCK,14,5,1,-9,-1),
-        P((1,-2,12),BACK,14,7,1,27,1), P((-3,-3,8),BACK,14,5,0,39,2),
-        P((1,-5,8), (9,-9,-1),15,3,0,18,1), P((6,-7,6),DOWN)),prop='sweep'),
+        STAR_READY,
+        stride(13,-6,3,-23,-2,SET, (14,-4,2), (5,-3,10)),
+        stride(13,-14,6,-52,-3,AIR, (12,0,-9), (5,0,15)),
+        stride(10,7,0,-16,0,WIDE, (15,1,5), (6,-6,5)),
+        stride(11,24,-3,37,5,WIDE, (2,2,15), (0,0,-15)),
+        stride(11,25,-1,63,5,WIDE, (-7,0,9), (0,2,-15)),
+        stride(13,16,1,36,2,RETURN, (-3,-5,10), BACK), STAR_READY),prop='sweep'),
 }

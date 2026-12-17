@@ -72,34 +72,36 @@ def shard(d,hand,tip):
 
 
 def starlight(d,fx,f,north,hand):
-    tips = ([(54,17),(46,11),(28,9),(59,8),(60,23),(55,40),(55,25),(54,17)] if north else
-            [(48,22),(17,11),(12,10),(43,6),(60,30),(55,49),(55,39),(48,23)])
+    tips = ([(56,17),(43,9),(34,4),(56,5),(61,36),(52,49),(58,33),(56,17)] if north else
+            [(48,21),(15,5),(3,5),(48,5),(61,49),(53,61),(57,44),(48,21)])
     tip = tips[f]
     shard(d,hand,tip)
     if f in (3,4,5):
-        a,b = ((193,302),(219,380),(296,426))[f-3]
-        if north: a,b=a-19,b-24
-        arc(fx,32,29,28,24,a,b,6,'#5077e1','#6fe6ff')
-        arc(fx,32,29,26,22,a+22,b-4,3,'#6be8ff','#eeffff')
-        fx.sparkle(*[(21,8),(53,14),(56,36)][f-3],'#8dfbff')
+        a,b = ((202,309),(249,397),(343,420))[f-3]
+        cy,ry=(27,24) if north else (32,29)
+        arc(fx,33,cy,28,ry,a,b,6,'#5077e1','#6fe6ff')
+        arc(fx,33,cy,26,ry-2,a+15,b-4,3,'#6be8ff','#eeffff')
+        fx.sparkle(*[(21,7),(56,14),(58,cy+12)][f-3],'#8dfbff')
     elif f in (2,6):
-        for x,y in ((15,15),(22,9),(52,33)) if f==2 else ((57,40),(51,48),(54,28)):
+        fades = ((54,44),(49,49)) if north else ((57,53),(50,59))
+        peaks = ((30,7),(39,12)) if north else ((8,15),(17,6))
+        for x,y in peaks if f==2 else fades:
             fx.sparkle(x,y,'#7afaff')
     return tip
 
 
 def sweep(d,fx,f,north,hand):
     # A shallow ribbon on the isometric plane. Rear views reveal its far rim.
-    tips = ([(54,17),(54,36),(59,33),(61,24),(48,18),(23,20),(51,22),(54,17)] if north else
-            [(48,22),(10,27),(4,31),(18,40),(57,37),(60,30),(54,27),(48,22)])
+    tips = ([(56,17),(57,34),(46,46),(61,27),(55,11),(23,16),(53,17),(56,17)] if north else
+            [(48,21),(5,28),(3,16),(10,42),(61,38),(61,22),(58,27),(48,21)])
     tip=tips[f]
     shard(d,hand,tip)
     if f in (3,4,5):
         start,end=((182,105),(174,9),(81,-22))[f-3]
-        cy=32
+        cy=33
         if north:
             start,end=start+180,end+180
-            cy=28
+            cy=22
         arc(fx,32,cy,29,9,start,end,4.2,'#3974dc','#4fe9ff')
         arc(fx,32,cy,27,7,start-8,end,2.6,'#63f4fd','#efffff')
         x,y=tip
@@ -110,19 +112,37 @@ def sweep(d,fx,f,north,hand):
     return tip
 
 
-# The two projected views are foreshortened differently. Coordinates are in
-# virtual card pixels; ground/crop/stump contacts also drive the review scenery.
+# Projected key poses: the two grips and the drawing share one axis, even
+# during foreshortening. North reverses which arm is nearest the camera.
+BASES = {
+    'hoe': (
+        [(31,35),(32,29),(33,23),(39,27),(41,42),(37,41),(31,37),(31,35)],
+        [(33,30),(31,28),(30,26),(37,26),(40,34),(37,34),(34,32),(33,30)]),
+    'axe': (
+        [(31,34),(32,26),(28,26),(37,25),(42,34),(42,35),(34,34),(31,34)],
+        [(33,29),(30,27),(28,28),(34,26),(41,27),(41,28),(35,30),(33,29)]),
+}
 ENDS = {
     'hoe': (
-        [(49,30),(44,20),(39,13),(51,25),(52,50),(48,51),(47,44),(49,34)],
-        [(46,19),(45,16),(41,10),(48,17),(50,38),(47,40),(46,34),(46,23)]),
+        [(52,30),(45,12),(36,5),(56,15),(56,52),(49,52),(50,45),(52,30)],
+        [(51,20),(42,11),(36,7),(54,14),(56,38),(50,39),(49,32),(51,20)]),
     'axe': (
-        [(46,23),(42,19),(35,12),(48,17),(54,34),(53,36),(49,33),(47,25)],
-        [(45,20),(44,15),(39,10),(47,13),(52,25),(52,26),(47,23),(45,20)]),
+        [(49,26),(41,10),(11,13),(49,10),(55,33),(55,33),(50,32),(49,26)],
+        [(50,20),(38,10),(13,14),(46,10),(54,23),(54,23),(50,25),(50,20)]),
     'sickle': (
-        [(40,32),(33,32),(34,39),(44,45),(50,47),(50,49),(46,44),(41,36)],
-        [(48,27),(46,27),(51,31),(55,34),(55,37),(49,39),(49,35),(49,29)]),
+        [(42,34),(8,35),(11,43),(43,57),(55,53),(57,45),(52,35),(42,34)],
+        [(50,30),(45,41),(44,46),(55,40),(56,36),(57,30),(50,26),(50,30)]),
 }
+
+
+def farm_grips(kind,f,view):
+    if kind not in BASES:
+        return None
+    north = view=='NE'
+    base,tip = BASES[kind][north][f], ENDS[kind][north][f]
+    along = 6/math.dist(base,tip)
+    second = tuple(round(a+(b-a)*along) for a,b in zip(base,tip))
+    return {'l':base,'r':second} if north else {'r':base,'l':second}
 
 
 def farm(d,fx,kind,f,north,hand):
@@ -149,6 +169,16 @@ def farm(d,fx,kind,f,north,hand):
         shape([(-2,1),(2,0),(5,-3),(5,-7),(2,-10),(-4,-10),(0,-8),(2,-6),(1,-3),(-2,-1)],'#b9d9da')
         d.line([at(2,-1),at(4,-4),at(4,-7),at(2,-9),at(-1,-9)],'#f2ffff')
         d.line([at(-2,0),at(-1,0)],GOLD,2)
+    # A short, tapered smear bridges only the widely spaced drawings. Keep it
+    # on the optional layer, so neither the shaft nor the hand is duplicated.
+    if f in (3,4):
+        if kind=='sickle':
+            angles = ((115,54),(70,16)) if north else ((156,77),(103,35))
+            arc(fx,35,35 if north else 47,24,10,*angles[f-3],1.5,'#b69545','#ffe6a3')
+        else:
+            angles = ((213,305),(311,363)) if kind=='axe' else ((272,322),(336,409))
+            arc(fx,32,26 if north else 31,25 if kind=='axe' else 29,23 if north else 27,
+                *angles[f-3],1.5,'#82a6b0','#daeff3')
     if f in (4,5,6):
         k=f-4
         x,y=ENDS[kind][north][4]
@@ -225,7 +255,7 @@ def draw_layers(kind,f,view,track,body):
     elif kind=='sweep':
         mark=sweep(item,fx,f,north,hands[0])
     elif kind in ENDS:
-        mark=farm(item,fx,kind,f,north,hands[0])
+        mark=farm(item,fx,kind,f,north,hands[1 if north and kind in BASES else 0])
     elif kind=='pack':
         mark=backpack(item,fx,f,north,hands)
     elif kind=='map':
@@ -235,7 +265,8 @@ def draw_layers(kind,f,view,track,body):
     track['propPoint'] = [round(v) for v in mark]
     piece=item.tile()
     rear = (not north if kind=='pack' and f<2 else north)
-    if kind=='aura' and f in (1,2): rear=not north
+    if kind=='aura' and f in (1,2): rear=True
+    if north and kind in ('sweep','sickle') and f in (1,2): rear=False
     if kind=='pack' and f==2: rear=False
     # Let the underlying character's original hand pixels show through. No
     # fixed-colour painted fingers: the same layers work after restyling.
@@ -247,7 +278,7 @@ def draw_layers(kind,f,view,track,body):
         piece.paste((0,0,0,0),mask=ImageChops.multiply(mask,body.getchannel('A')))
     empty=Image.new('RGBA',piece.size)
     effect=fx.tile()
-    if kind=='sweep' and north:
+    if kind in ('sweep','aura','hoe','axe','sickle') and north:
         # Cut the far rim out of the body silhouette. Keep FX independently switchable.
         effect.paste((0,0,0,0),mask=body.getchannel('A'))
     return {'back':piece if rear else empty,'sheet':empty if rear else piece,'effect':effect}

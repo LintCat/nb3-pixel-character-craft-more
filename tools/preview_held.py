@@ -48,27 +48,27 @@ def scenery(kind,i,north):
                 else:
                     d.line([(u,v-3),(u+1,v-3)],'#ffd464')
     if kind=='axe':
-        x,y=(58,41) if north else (60,56)
+        x,y=(63,41) if north else (64,56)
         d.ellipse((x-10,y-2,x+13,y+3),fill='#142524')
         d.polygon([(x-4,y-31),(x+5,y-31),(x+5,y-6),(x+9,y),(x+2,y-1),(x,y+2),(x-2,y-1),(x-9,y),(x-5,y-7)],fill='#834d3c',outline='#1b1a24')
         d.line([(x-3,y-23),(x-3,y-6),(x-5,y-3)],'#cd844d',2)
         d.line([(x+2,y-19),(x+2,y-5),(x+4,y-3)],'#533234',2)
-        for u,v,r in ((-8,-27,7),(7,-26,8),(0,-31,10)):
+        for u,v,r in ((-6,-30,7),(7,-29,8),(0,-31,10)):
             u+=x;v+=y
             d.ellipse((u-r,v-r,u+r,v+r),fill='#235e50',outline='#122831')
             d.ellipse((u-r+1,v-r+1,u+r-1,v+r-4),fill='#398165')
             d.line([(u-4,v-3),(u-1,v-6),(u+2,v-6)],'#72b86c',2)
         if i>=4:
-            h=25 if north else 35
+            h=27 if north else 37
             d.polygon([(x-5,h-2),(x,h),(x-5,h+3)],fill='#f8cd84',outline='#b17349')
     return b
 
 
-def scene(a,i,row):
-    b=scenery(a['attachments'][0]['kind'],i,row>=2)
+def scene(a,i,row,root=ROOT,bare=False):
+    b=scenery(None if bare else a['attachments'][0]['kind'],i,row>=2)
     if row%2:
         b=ImageOps.mirror(b)
-    tile=sheet(a['composite']).crop((64*i,64*row,64*i+64,64*row+64))
+    tile=sheet(root/a['skeleton' if bare else 'composite']).crop((64*i,64*row,64*i+64,64*row+64))
     b.alpha_composite(tile,(22 if row%2 else 0,0))
     return b
 
@@ -132,7 +132,7 @@ def compare(actions, out, fontfile):
         x=20+402*j
         d.rounded_rectangle((x,78,x+388,716),radius=20,fill='#1b2a3c',outline='#33475d',width=2)
         d.text((x+22,112),label,font=fonts[30],fill=color,anchor='lm',stroke_width=1)
-        d.text((x+365,112),('原版','新增')[j],font=fonts[20],anchor='rm',fill=color)
+        d.text((x+365,112),('纵向','横向')[j],font=fonts[20],anchor='rm',fill=color)
         for y,caption in [(145,'东南'),(422,'东北')]:
             d.line((x+18,y,x+368,y),fill='#37495a')
             d.text((x+22,y+26),caption,font=fonts[17],anchor='lm',fill='#a2b9d3')
@@ -154,10 +154,37 @@ def compare(actions, out, fontfile):
     frames[0].save(out,save_all=True,append_images=frames[1:],duration=[100,100,100,100,320,100,100,100],loop=0,disposal=1,optimize=False)
 
 
+def revision(actions, out, fontfile, baseline, bare=False):
+    """Synchronized A/B: same scale, scene, anchor and frame index. No camera offsets."""
+    order = [0,6,1,2,3]
+    fonts = {s:ImageFont.truetype(str(fontfile),s) for s in (17,20,23,28)}
+    base=Image.new('RGB',(676,1178),'#0c1624')
+    pen=ImageDraw.Draw(base)
+    pen.text((28,34),'动作对照' if not bare else '关闭道具与特效',font=fonts[28],anchor='lm',fill='#f1f6ff',stroke_width=1)
+    pen.text((648,36),'东南   /   10 FPS   /   8 帧',font=fonts[20],anchor='rm',fill='#adc1d7')
+    for col,(label,color) in enumerate([('旧版','#bacee0'),('新版','#75f2d1')]):
+        pen.text((229+276*col,87),label,font=fonts[23],anchor='mm',fill=color,stroke_width=1)
+    for j,k in enumerate(order):
+        y=110+209*j
+        pen.rounded_rectangle((16,y,659,y+200),radius=18,fill='#1a2a3d')
+        pen.text((41,y+100),NAMES[k][:2] if j<2 else NAMES[k][-2:],font=fonts[23],fill=COLORS[k],anchor='lm',stroke_width=1)
+        pen.line((351,y+22,351,y+178),fill='#304558',width=2)
+    frames=[]
+    for f in (4,5,6,7,0,1,2,3):
+        image=base.copy()
+        for j,k in enumerate(order):
+            for col,root in enumerate((baseline,ROOT)):
+                tile=scene(actions[k],f,0,root,bare).resize((258,216),Image.Resampling.NEAREST)
+                image.paste(tile,(133+276*col,103+209*j),tile)
+        frames.append(image)
+    frames[0].save(out,save_all=True,append_images=frames[1:],duration=100,loop=0,disposal=1,optimize=False)
+
+
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--output',type=Path,default=ROOT/'scratch_qc'/'held')
     ap.add_argument('--font',type=Path,default=Path('/system/fonts/NotoSansCJK-Regular.ttc'))
+    ap.add_argument('--baseline',type=Path,help='Root of an earlier held pack for synchronized A/B previews')
     args=ap.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
     acts=[a for a in json.loads(CATALOG.read_text(encoding='utf-8'))['actions'] if a.get('category')=='held']
@@ -166,3 +193,6 @@ if __name__=='__main__':
     preview(acts[:6],args.output/'held.gif',args.font,False)
     preview(acts,args.output/'held_4dir.gif',args.font,True)
     compare([acts[0],acts[-1]],args.output/'star_compare.gif',args.font)
+    if args.baseline:
+        revision(acts,args.output/'held_motion.gif',args.font,args.baseline)
+        revision(acts,args.output/'held_body.gif',args.font,args.baseline,bare=True)

@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 from action_poses import CLIPS
 from action_rig import PIVOT, prop_frame, render
 from action_schema import CATALOG, CELL, action_layout
-from held_layers import LABELS, draw_layers
+from held_layers import LABELS, draw_layers, farm_grips
 
 ROOT = CATALOG.parents[2]
 BASE = 'mannequins/actions'
@@ -93,11 +93,13 @@ def build_role(entry, poses, assets, out, partner=False):
                     pose=replace(pose, twist=24, cheek=1,
                                  right=(r[0]+3,r[1]-1,r[2]+3),
                                  left=(l[0]-4,l[1]-1,l[2]+2))
-                if held and view=='NE' and prop['kind'] in ('hoe','axe'):
-                    r,l=pose.right,pose.left
-                    pose=replace(pose, right=(r[0]+1,r[1],r[2]),
-                                 left=(l[0]-3,l[1],l[2]+1), twist=pose.twist-6)
-                image, track = render(pose,view,partner)
+                grips = None
+                if held and prop['kind'] not in ('pack','map'):
+                    if view=='NE':
+                        # Stage the advancing foot on the open side in both views.
+                        pose = replace(pose, rf=pose.lf, lf=pose.rf)
+                    grips = farm_grips(prop['kind'], i, view)
+                image, track = render(pose,view,partner,grips=grips)
                 if entry['id']=='uni_sit':
                     # Static seat plane under the final pelvis, never follows the actor.
                     track['seat'] = [27,41] if view=='SE' else [27,45]

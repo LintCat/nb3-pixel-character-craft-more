@@ -366,6 +366,41 @@ class ExtendedActionTests(PixelCase):
 
 
 class HeldActionTests(PixelCase):
+    def test_full_body_motion(self):
+        actions = self.catalog()
+        for name in ('uni_star_arc','uni_star_sweep','uni_hoe','uni_harvest','uni_chop_tree'):
+            a = actions[name]
+            meta = read_json(ROOT/a['meta'])
+            prop, = a['attachments']
+            with Image.open(ROOT/a['skeleton']) as body, Image.open(ROOT/prop['back']) as back, \
+                    Image.open(ROOT/prop['sheet']) as front, Image.open(ROOT/a['composite']) as full:
+                no_fx = Image.alpha_composite(Image.alpha_composite(back,body),front)
+                for row,view in enumerate(VIEWS):
+                    with self.subTest(action=name, view=view):
+                        sequence = meta['tracks'][view]
+                        self.assertEqual(sequence[0],sequence[-1])
+                        self.assert_same_pixels(cell(full,row,0),cell(full,row,7),'idle return')
+                        self.assertGreaterEqual(max(math.dist(x['head'],y['head'])
+                            for x in sequence for y in sequence),13)
+                        counts = [len({tuple(t['ankles'][foot]) for t in sequence}) for foot in (0,1)]
+                        self.assertEqual(min(counts),1)  # one planted support, no skating
+                        self.assertGreaterEqual(max(counts),3)
+                        for i,track in enumerate(sequence):
+                            # A tool must remain visible even with the FX layer switched off.
+                            change = ImageChops.difference(cell(no_fx,row,i),cell(body,row,i)).convert('L')
+                            self.assertGreaterEqual(4096-change.histogram()[0],32,(name,view,i))
+                            if prop['hand']=='both':
+                                a0,b0 = track['right'],track['left']
+                                if row>=2:
+                                    a0,b0 = b0,a0
+                                x,y = a0
+                                u,v = b0
+                                tx,ty = track['propPoint']
+                                offset = abs((u-x)*(ty-y)-(v-y)*(tx-x))/math.dist(a0,(tx,ty))
+                                self.assertLessEqual(offset,.71)
+                                self.assertLess(math.dist(b0,(tx,ty)),math.dist(a0,(tx,ty)))
+                                self.assertAlmostEqual(math.dist(a0,b0),6,delta=.71)
+
     def test_held_layers(self):
         actions = self.catalog()
         expected = {'uni_star_arc':'aura', 'uni_star_sweep':'sweep', 'uni_hoe':'hoe', 'uni_harvest':'sickle',

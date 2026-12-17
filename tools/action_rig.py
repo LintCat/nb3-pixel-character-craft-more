@@ -36,7 +36,23 @@ def upright(angle, length):
     return np.array([0., length * math.cos(a), length * math.sin(a)])
 
 
-def joints(p):
+def projected_goal(shoulder, pixel, yaw):
+    """Lift a drawing-space grip into the arm's reach, keeping exact pixel registration."""
+    s,c = math.sin(yaw),math.cos(yaw)
+    q = math.sqrt(1-PITCH**2)
+    right = np.array([c,0,s])
+    down = np.array([-s*PITCH,-q,c*PITCH])
+    depth = np.array([-s*q,PITCH,c*q])
+    x,y = pixel
+    dx = x+.5-PIVOT[0]-right@shoulder
+    dy = y+.5-PIVOT[1]-down@shoulder
+    room = 11.398**2-dx*dx-dy*dy
+    if room < 0:
+        raise ValueError(f'grip {pixel} out of reach: {math.hypot(dx,dy):.2f}')
+    return shoulder + dx*right + dy*down + math.copysign(min(5,math.sqrt(room)),c)*depth
+
+
+def joints(p, grips=None, yaw=0):
     hip = np.array([p.sway, p.hip, p.forward], dtype=float)
     chest = hip + upright(p.lean, 10)
     top = hip + upright(p.lean, 12)
@@ -52,6 +68,8 @@ def joints(p):
         toe = ankle + (0, pitch-0.3, math.sqrt(max(0, 2.5**2-pitch**2)))
         shoulder = top + (s*5.8*math.cos(twist),0,-s*5.8*math.sin(twist))
         goal = top + (arm[0]*s, arm[1], arm[2])
+        if grips:
+            goal = projected_goal(shoulder,grips[side],yaw)
         elbow, hand = limb(shoulder, goal, np.array([s*0.65,-1,-0.85]), 5.8,5.6)
         parts.update({side+k: v for k,v in zip(
             ('hip','knee','ankle','toe','shoulder','elbow','hand'),
@@ -73,11 +91,11 @@ def joints(p):
     return parts
 
 
-def render(p, view, partner=False):
+def render(p, view, partner=False, *, grips=None):
     angle = (ANGLES[view] + (180 if partner else 0)) % 360
     yaw = math.radians(angle)
     cv = rig.PixelZCanvas(64, PIVOT[1], PITCH)
-    pts = joints(p)
+    pts = joints(p,grips,yaw)
 
     def project(pt):
         x, y, _ = cv.project(*rig.local_to_world(*pt, yaw))
